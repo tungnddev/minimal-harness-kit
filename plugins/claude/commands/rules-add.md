@@ -36,10 +36,10 @@ mhk writes to `CLAUDE.md` only inside its own marked blocks, and each block belo
 `.mhk/version.json` records, per platform, the mhk version that platform's mhk files were last migrated to. It is committed with them, and holds versions only:
 
 ```json
-{ "claude": "0.3.0", "codex": "0.3.0" }
+{ "claude": "0.3.1", "codex": "0.3.1" }
 ```
 
-- This platform's key is `claude`, and the installed mhk is 0.3.0. Read and write only this key; keep the other platform's entry unchanged.
+- This platform's key is `claude`, and the installed mhk is 0.3.1. Read and write only this key; keep the other platform's entry unchanged.
 - This platform's mhk files are the mhk blocks in `CLAUDE.md` and the owned topics in `.claude/rules/`, in their current or older markers. The shared `.mhk/memory/` store does not count.
 - Migration notes ship for these layers. A note is pending when this platform has no entry, or when the note's version is newer than the entry.
 
@@ -51,11 +51,11 @@ mhk writes to `CLAUDE.md` only inside its own marked blocks, and each block belo
 Check the version file before any scan or draft:
 
 - This platform has mhk files but no entry → stop: they predate version tracking; run `/mhk:migrate` first.
-- The entry is newer than 0.3.0 → stop: a newer mhk wrote these files; update mhk first.
+- The entry is newer than 0.3.1 → stop: a newer mhk wrote these files; update mhk first.
 - A note for the layer you write is pending → stop: run `/mhk:migrate` first.
 - The file isn't valid JSON, or the entry isn't a version → stop and ask the user to fix it.
 
-Otherwise continue and leave the entry unchanged: only `/mhk:migrate` moves it. The exception is a platform's first mhk files: when this platform has no mhk files and no entry, add the entry with 0.3.0 to the same diff, creating the file if it is missing.
+Otherwise continue and leave the entry unchanged: only `/mhk:migrate` moves it. The exception is a platform's first mhk files: when this platform has no mhk files and no entry, add the entry with 0.3.1 to the same diff, creating the file if it is missing.
 
 On this fast path, write only inside the rules block; if it is absent, propose a minimal one.
 

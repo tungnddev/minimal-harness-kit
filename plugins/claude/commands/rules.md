@@ -48,10 +48,10 @@ mhk writes to `CLAUDE.md` only inside its own marked blocks, and each block belo
 `.mhk/version.json` records, per platform, the mhk version that platform's mhk files were last migrated to. It is committed with them, and holds versions only:
 
 ```json
-{ "claude": "0.3.0", "codex": "0.3.0" }
+{ "claude": "0.3.1", "codex": "0.3.1" }
 ```
 
-- This platform's key is `claude`, and the installed mhk is 0.3.0. Read and write only this key; keep the other platform's entry unchanged.
+- This platform's key is `claude`, and the installed mhk is 0.3.1. Read and write only this key; keep the other platform's entry unchanged.
 - This platform's mhk files are the mhk blocks in `CLAUDE.md` and the owned topics in `.claude/rules/`, in their current or older markers. The shared `.mhk/memory/` store does not count.
 - Migration notes ship for these layers. A note is pending when this platform has no entry, or when the note's version is newer than the entry.
 
@@ -65,11 +65,11 @@ mhk writes to `CLAUDE.md` only inside its own marked blocks, and each block belo
 This command writes the **rules** layer. Check the version file before any scan or draft:
 
 - This platform has mhk files but no entry → stop: they predate version tracking; run `/mhk:migrate` first.
-- The entry is newer than 0.3.0 → stop: a newer mhk wrote these files; update mhk first.
+- The entry is newer than 0.3.1 → stop: a newer mhk wrote these files; update mhk first.
 - A note for the layer you write is pending → stop: run `/mhk:migrate` first.
 - The file isn't valid JSON, or the entry isn't a version → stop and ask the user to fix it.
 
-Otherwise continue and leave the entry unchanged: only `/mhk:migrate` moves it. The exception is a platform's first mhk files: when this platform has no mhk files and no entry, add the entry with 0.3.0 to the same diff, creating the file if it is missing.
+Otherwise continue and leave the entry unchanged: only `/mhk:migrate` moves it. The exception is a platform's first mhk files: when this platform has no mhk files and no entry, add the entry with 0.3.1 to the same diff, creating the file if it is missing.
 
 ## Inventory before scanning
 
@@ -88,9 +88,9 @@ On reruns, require a `source` and `disposition` (`verified`, `correction`, `obso
 
 ### Select and check
 
-Use the cartographer's compact report to choose useful overview guidance. Keep the target repository read-only until approval. Reuse its sources; make targeted reads only where a consequential claim is unsupported or unclear. Do not repeat the scan or require a separate evidence/decision table.
+Use the cartographer's compact report to choose useful overview guidance. Keep the target repository read-only until approval. Reuse its sources; make targeted reads only where a consequential claim is unsupported or unclear. Search once for a counterexample to each claim that says all, every, never or only, and recheck each wiring step against what actually loads it. Do not repeat the scan or require a separate evidence/decision table.
 
-Check that named paths, commands, and APIs have support. Preserve command working directories and prerequisites. List only commands that exist; omit a missing kind instead of stating that it is absent. Distinguish inspection from execution. Keep observed preferences scoped, preserve explicit policy and known exceptions, and describe exemplars by the aspect they illustrate. Ask only for consequential missing information or project intent, respecting settled decisions. Omit weak new claims; account for unresolved existing items rather than silently dropping them.
+Check that named paths, commands, and APIs have support. Preserve command working directories and prerequisites. List only commands that exist; omit a missing kind instead of stating that it is absent. Name the narrowest existing command that checks a change, such as analyze, lint or typecheck on the touched package. Distinguish inspection from execution. Keep observed preferences scoped, preserve explicit policy and known exceptions, and describe exemplars by the aspect they illustrate. Ask only for consequential missing information or project intent, respecting settled decisions. Omit weak new claims; account for unresolved existing items rather than silently dropping them.
 
 ### Render concise guidance
 
@@ -113,9 +113,9 @@ For every hard-constraint finding, retain its instructional rule and separately 
 
 ### Review and apply
 
-Read the root and topic documents together before approval, including relevant human guidance. Check working pointers, supported wording, important exceptions, obvious contradictions, and duplicate meaning. Consider ordinary work and new-file creation: can the agent find the necessary guidance without unrelated documents? Keep this a brief review, not a full application audit or mandatory task-size report.
+Read the root and topic documents together before approval, including relevant human guidance. Check working pointers, supported wording, important exceptions, obvious contradictions, and duplicate meaning. Check each exemplar against the proposed rules; if it breaks one, choose another or name the deviation. Consider ordinary work and new-file creation: can the agent find the necessary guidance without unrelated documents? Keep this a brief review, not a full application audit or mandatory task-size report.
 
-Check root signposts for planning/new files and overlapping `paths:` for ordinary edits, including unscoped rules. Narrow irrelevant loading only where applicability supports it; a consumer catalog must remain visible to callers. Report important loading gaps without introducing another reference directory.
+Check root signposts for planning/new files and overlapping `paths:` for ordinary edits, including unscoped rules. Narrow irrelevant loading only where applicability supports it; a consumer catalog must remain visible to callers. A topic whose `paths:` match most source files loads in almost every session; keep it as brief as a root rule, or narrow it. Report important loading gaps without introducing another reference directory.
 
 Resolve concrete problems and recheck affected content. Present the complete proposed content or diff for every affected file, including new topics, with a short summary of meaningful changes, retained decisions, and limitations. Obtain the required content and separate native-configuration approvals. After partial approval, ensure accepted links and instructions remain consistent; obtain approval for any revised proposal before writing.
 

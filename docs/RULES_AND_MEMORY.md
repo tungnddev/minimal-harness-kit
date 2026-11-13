@@ -58,7 +58,7 @@ The writing workflows check the file first. They stop and point to migrate when 
 
 ## Rules lifecycle
 
-The full workflow inventories existing guidance, chooses discovery or an import, verifies findings, drafts concise rules, and reviews root and topic documents together. It checks pointers, scope, exceptions, contradictions, duplication, and whether planning or new-file tasks can find relevant guidance. Confirmed project policy survives incomplete adoption in code.
+The full workflow inventories existing guidance, chooses discovery or an import, verifies findings, drafts concise rules, and reviews root and topic documents together. It checks pointers, scope, exceptions, contradictions, duplication, and whether planning or new-file tasks can find relevant guidance. Absolute claims get a counterexample search, wiring is checked against what actually loads it, and exemplars are checked against the proposed rules. Confirmed project policy survives incomplete adoption in code.
 
 With no owned guidance, the workflow discovers from repository sources. If only the other platform has mhk rules, it offers **Import and verify** or a fresh scan before deep analysis; an invocation that already says which skips the question. With existing destination rules, it re-verifies those rules without importing later changes from the other platform, unless asked to import again. A fresh scan still preserves existing human policy and ownership boundaries.
 

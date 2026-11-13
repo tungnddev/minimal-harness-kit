@@ -2,6 +2,16 @@
 
 Each release raises the plugin version. Claude Code and Codex download a new copy only when it changes; see [updating](docs/INSTALL.md#updating).
 
+## 0.3.1 — 2026-11-13
+
+No migration note: existing mhk files stay valid. Run `/mhk:rules` or `$mhk-rules` again to apply the new checks to a repository's rules.
+
+- Rules discovery follows each start script and entrypoint to what it actually loads (servers, jobs, consumers, environments); a registry nothing loads is not reported as live wiring.
+- The cartographer ranks rules by consequence, preferring ones whose violation fails silently, late or elsewhere over ones a compiler or linter catches, and reports each variant of a convention that coexists with another, where it applies, and which one new code follows.
+- Before drafting, the rules workflow searches once for a counterexample to each claim that says all, every, never or only, and rechecks each wiring step against what loads it.
+- Commands name the narrowest existing command that checks a change, such as analyze, lint or typecheck on the touched package.
+- The review checks each exemplar against the proposed rules, and in Claude Code it keeps a topic whose `paths:` match most source files as brief as a root rule, or narrows it.
+
 ## 0.3.0 — 2026-11-04
 
 After updating, run `/mhk:migrate` (Claude Code) or `$mhk-migrate` (Codex) once in each repository that has mhk files. The other writing commands stop and point to it until then.

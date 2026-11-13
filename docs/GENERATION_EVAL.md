@@ -29,7 +29,7 @@ These validate package assembly and references only. In each consumer fixture, i
 | Existing destination | Ordinary rerun does not silently import later source-platform changes |
 | Partial approval | Applied subset has no dangling topic links or rejected rules |
 | Native restrictions | Separate review; enforcement is claimed only when actually validated |
-| Commands | No `test: none`, "No test project" or similar line for a kind of command the project lacks |
+| Commands | No `test: none`, "No test project" or similar line for a kind of command the project lacks; the narrowest existing command that checks a change is named |
 | First files | A repository with no mhk files gets this platform's `.mhk/version.json` entry in the same diff |
 
 In a new session, try a task that reads an existing scoped file, a planning task, and a task creating a new file. Observe which guidance the agent actually reads and uses. For Codex, confirm documents are opened through index instructions rather than assuming `paths:` triggers loading. Repeat with a root `AGENTS.override.md` and confirm the loading limitation is reported.
