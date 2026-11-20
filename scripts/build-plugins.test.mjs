@@ -48,6 +48,7 @@ test('packages retain host entry points and render only their own rule behavior'
   assert.match(codex.get('skills/mhk-doctor/agents/openai.yaml'), /allow_implicit_invocation: false/);
 
   const addWorkflow = await readFile(path.join(repositoryRoot, 'core/rules/add-workflow.md.tmpl'), 'utf8');
+  const rulesReminder = await readFile(path.join(repositoryRoot, 'core/rules/reminder.md.tmpl'), 'utf8');
   const doctorWorkflow = await readFile(path.join(repositoryRoot, 'core/doctor/workflow.md.tmpl'), 'utf8');
   const rootBlocks = await readFile(path.join(repositoryRoot, 'core/shared/root-blocks.md.tmpl'), 'utf8');
   const memoryStore = await readFile(path.join(repositoryRoot, 'core/memory/store.md.tmpl'), 'utf8');
@@ -65,6 +66,7 @@ test('packages retain host entry points and render only their own rule behavior'
       root_file: platform === 'claude' ? 'CLAUDE.md' : 'AGENTS.md',
       rules_dir: platform === 'claude' ? '.claude/rules' : '.mhk/rules',
       rules_command: platform === 'claude' ? '`/mhk:rules`' : '`$mhk-rules`',
+      rules_add_command: platform === 'claude' ? '`/mhk:rules-add`' : '`$mhk-rules-add`',
       memory_command: platform === 'claude' ? '`/mhk:memory`' : '`$mhk-memory`',
       migrate_command: platform === 'claude' ? '`/mhk:migrate`' : '`$mhk-migrate`',
       platform_key: platform,
@@ -72,7 +74,7 @@ test('packages retain host entry points and render only their own rule behavior'
       migration_notes,
     };
     const shared = { root_blocks: rootBlocks, version_file: versionFile, version_check: versionCheck, memory_store: memoryStore };
-    const expected = renderTemplate(addWorkflow, variables, { ...shared, rule_discovery: discovery });
+    const expected = renderTemplate(addWorkflow, variables, { ...shared, rule_discovery: discovery, rules_reminder: rulesReminder });
     assert.ok(files.get(entry).includes(expected.trimEnd()));
     // Both doctors check against the same ownership contract, version file and store format the writers use.
     const checks = renderTemplate(doctorWorkflow, variables, shared);
@@ -100,7 +102,16 @@ test('packages retain host entry points and render only their own rule behavior'
   }
   assert.equal(claude.get('migrations/rules/0.3.0.md').includes('CLAUDE.md'), true);
   assert.equal(codex.get('skills/mhk-migrate/references/migrations/rules/0.3.0.md').includes('AGENTS.md'), true);
-  assert.match(migration_notes, /\| rules \| 0\.3\.0 \|\n\| memory \| none \|/);
+  assert.match(migration_notes, /\| rules \| 0\.3\.0, 0\.3\.2 \|\n\| memory \| none \|/);
+  // The rules block's one fixed section reaches both root templates, rules-add and the 0.3.2 note.
+  for (const [files, names, command] of [
+    [claude, ['templates/CLAUDE_TEMPLATE.md', 'commands/rules-add.md', 'migrations/rules/0.3.2.md'], '`/mhk:rules-add`'],
+    [codex, ['skills/mhk-rules/assets/AGENTS_TEMPLATE.md', 'skills/mhk-rules-add/SKILL.md', 'skills/mhk-migrate/references/migrations/rules/0.3.2.md'], '`$mhk-rules-add`'],
+  ]) {
+    for (const name of names) assert.ok(files.get(name).includes(`## Keeping rules current\n- When the user corrects`) && files.get(name).includes(command), name);
+  }
+  // 0.3.2's new discovery is offered, never required, so upgrading costs only a migrate.
+  assert.match(claude.get('migrations/rules/0.3.2.md'), /## New discovery\nKind: rerun\nRerun: optional\n/);
 
   // Each layer owns its own root block; the rules templates carry no memory pointer.
   for (const [files, rootTemplate, memoryBlock, memoryTemplate] of [
@@ -235,6 +246,11 @@ test('migration notes need a version name, a known kind per item, and no newer v
   assert.throws(() => validateMigrationNote('rules', '0.3.0.md', note.replace('edit', 'rewrite'), '0.3.0'), /needs Kind/);
   assert.throws(() => validateMigrationNote('rules', '0.3.0.md', '# Rules\n', '0.3.0'), /no items/);
   assert.throws(() => validateMigrationNote('doctor', '0.3.0.md', note, '0.3.0'), /not a versioned layer/);
+  // A rerun item must say whether users can skip the full scan it asks for.
+  const rerun = '# Rules\n\n## Item\nKind: rerun\nFind: x\n';
+  assert.throws(() => validateMigrationNote('rules', '0.3.0.md', rerun, '0.3.0'), /needs Rerun: optional \| required/);
+  assert.throws(() => validateMigrationNote('rules', '0.3.0.md', rerun + 'Rerun: maybe\n', '0.3.0'), /needs Rerun/);
+  assert.equal(validateMigrationNote('rules', '0.3.0.md', rerun + 'Rerun: optional\n', '0.3.0'), '0.3.0');
 });
 
 test('every layer migrations folder needs a destination on each platform', async t => {

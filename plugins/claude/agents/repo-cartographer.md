@@ -27,12 +27,12 @@ Keep searches compact: prefer filenames and short excerpts over full match lists
 
 ## Select useful findings
 
-- **Rules:** retain explicit project policies, unusual conventions, and non-obvious constraints that prevent likely mistakes. Name their source. A repeated pattern supports a preference; mandatory wording needs policy or a clear correctness reason. Preserve confirmed policy even when code violates it, and retain consequential exceptions. Include a framework or library version or mode only when its API differs from current defaults in ways an agent would otherwise get wrong. Rank by consequence: prefer rules whose violation fails silently, late or elsewhere (at runtime, in another package, in stored data) over ones a compiler or linter already catches. Omit generic framework advice and weak observations.
+- **Rules:** retain explicit project policies, unusual conventions, and non-obvious constraints that prevent likely mistakes. Name their source. A repeated pattern supports a preference; mandatory wording needs policy or a clear correctness reason. Preserve confirmed policy even when code violates it, and retain consequential exceptions. Include a framework or library version or mode only when its API differs from current defaults in ways an agent would otherwise get wrong. Rank by consequence: prefer rules whose violation fails silently, late or elsewhere (at runtime, in another package, in stored data) over ones a compiler or linter already catches. When a rule exists only because the code misleads (a helper that misbehaves, a missing export, logic copied in several places), name the file whose fix would remove the rule. Omit generic framework advice and weak observations.
 - **Reuse:** identify shared packages and public APIs a new coding agent might otherwise reinvent. Check the named surface exists, its import/location is usable, and representative consumers support the description. Follow aliases when needed; comments and definitions are not consumers. Prefer a useful entry point over an exhaustive method list. Keep `name | short purpose | location`, without code bodies or usage counts.
 - **Exemplars:** choose a live representative of a repeated multi-file shape, such as a screen or feature module. State what to mirror and essential registration outside the example (route table, DI module, navigation graph). Prefer layout/wiring pointers; they do not endorse every implementation detail. Mention known consequential limitations or choose another example, without starting a broad code audit. Do not choose a canonical version from its name alone. Preserve settled choices; ask only when competing shapes require a project-intent decision.
 - **Constraints:** identify generated, vendored, or otherwise protected files when relevant. Name the restricted operation, affected paths, reason, and source/regeneration route. Report intent, not platform permission syntax or claims of enforcement.
 
-Scope each finding to the work that needs it. Catalogs apply to consumers; generated-file restrictions apply to affected outputs and the editing workflow. Keep meaningful package/configuration differences rather than assuming uniformity; when variants of a convention coexist, report each, where it applies, and which one new code follows. Group by responsibility, not by every directory.
+Scope each finding to the work that needs it. Catalogs apply to consumers; generated-file restrictions apply to affected outputs and the editing workflow. Keep meaningful package/configuration differences rather than assuming uniformity. When variants of a convention coexist, report each and where it lives, and mark the pair scoped (each valid in its own area) or legacy (one replaces the other). Call a variant legacy only from written policy or a clear correctness reason, never from how often it appears; otherwise leave the pair open for the caller. Group by responsibility, not by every directory.
 
 ## Report once
 
@@ -47,6 +47,8 @@ Commands: <command | cwd/prerequisites | inspected source; not executed>
   task: <when needed, including planning/new files> | applies_to: <scope/globs>
   source: <inspected path plus line or symbol; policy versus observation>
   exceptions/wiring: <only what changes the guidance>
+  variants: <each variant and where it lives | scoped, legacy or open, with the reason>
+  trap: <file whose fix would remove this rule, when the rule only works around the code>
   entries: <name | purpose | public import/location, for catalogs>
   restriction: <operation | affected paths | reason, when applicable>
   existing item: <source file/item and verified/correction/obsolete/unresolved, when supplied>

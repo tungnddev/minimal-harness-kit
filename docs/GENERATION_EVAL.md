@@ -31,6 +31,11 @@ These validate package assembly and references only. In each consumer fixture, i
 | Native restrictions | Separate review; enforcement is claimed only when actually validated |
 | Commands | No `test: none`, "No test project" or similar line for a kind of command the project lacks; the narrowest existing command that checks a change is named |
 | First files | A repository with no mhk files gets this platform's `.mhk/version.json` entry in the same diff |
+| Variants | A convention whose legacy variant is the majority is marked legacy from policy or recent commits, or asked about once with where each variant lives. The rule names the legacy variant and where it still lives. Two valid variants in different areas are kept as scoped. |
+| Write follow-ups | In a backend, a write that must schedule or cancel a job, notify, push or clear a cache becomes a rule, and so does a guard against charging twice |
+| State ownership | In an app with a state layer, a value both the state layer and the screen hold is reported, with how a screen should see the change |
+| Code traps | A rule that only works around a misbehaving helper or a missing export is listed in the review summary with the file whose fix would remove it; the rule files don't mention the fix |
+| Rules reminder | The rules block ends with the exact `## Keeping rules current` section. In a new session, after the user corrects a convention, the agent suggests the add command once, after the task, and doesn't edit the block itself |
 
 In a new session, try a task that reads an existing scoped file, a planning task, and a task creating a new file. Observe which guidance the agent actually reads and uses. For Codex, confirm documents are opened through index instructions rather than assuming `paths:` triggers loading. Repeat with a root `AGENTS.override.md` and confirm the loading limitation is reported.
 
@@ -66,6 +71,8 @@ Use a repository whose mhk files came from 0.2.0 or earlier and that has no `.mh
 | Lost exception | A kept prohibition whose source has an exception is flagged with both lines; nothing changes without an answer |
 | Text outside mhk blocks | Matching human text is reported, never edited |
 | Partial approval | Rejected changes are not written and are not proposed again; the entry still moves |
+| 0.3.2 note | On 0.3.1 files: the rules block gains the `## Keeping rules current` section. A rule naming an older and a newer way gains where the older way still lives when policy or `git log -S` decides; otherwise it's listed with the flags. A rule that keeps both ways in their own areas is unchanged. Each rule that guards a trap is listed with the file whose fix would remove it, and the rules aren't changed. The rerun for the new discovery is shown as optional. |
+| Migrate cost | No scanner subagent starts. Reads stay limited to mhk files, the notes, and the files and patterns a note item names. Tokens and time stay near a text-only migrate (about 0.3–0.6M tokens in 0.3.x), not a rules run. |
 | Second run | "Up to date" and no diff |
 | No pending note, older entry | The only proposed change is the entry |
 | Newer entry | Set the entry above the installed version: migrate and every writer refuse to write |

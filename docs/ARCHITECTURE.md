@@ -105,8 +105,15 @@ CI runs the build tests and the drift check. Tests cover concrete platform outpu
 The release version is written only in the root `package.json`. The build fills `{{version}}` in both plugin manifests from it, and a test checks that they match. Claude Code and Codex download a new copy only when the version changes, so pushing commits without a version change reaches no installed user. To release:
 
 1. `npm version <x.y.z> --no-git-tag-version`, then `npm run build:plugins`.
-2. If the release changes what a layer writes, add `core/<layer>/migrations/<x.y.z>.md.tmpl`: one `## ` item per change, each with `Kind:` (`edit`, `restructure`, `remove`, `flag` or `rerun`), `Where:`, `Find:` (the older shape), `Change:` or `Report:`, and `Why:`. Write Find so files already in the new shape match nothing. The build rejects a note newer than the package version or an item without a known kind. Changes that only alter how a workflow works, not what it writes, need no note.
-3. Add the release to [CHANGELOG.md](../CHANGELOG.md), with a line telling users to run the migrate workflow when a note shipped.
+2. If the release changes what a layer writes, add `core/<layer>/migrations/<x.y.z>.md.tmpl`: one `## ` item per change, each with `Kind:` (`edit`, `restructure`, `remove`, `flag` or `rerun`), `Where:`, `Find:` (the older shape), `Change:` or `Report:`, and `Why:`. Write Find so files already in the new shape match nothing. The build rejects a note newer than the package version, an item without a known kind, and a `rerun` item without `Rerun: optional` or `Rerun: required`. Changes that only alter how a workflow works, not what it writes, need no note.
+
+   Upgrading must stay cheap: a migrate costs about 0.3–0.6M tokens, while a rules rerun costs 1.8–15M (measured on 0.3.x). So for each change, use the cheapest kind that works:
+   - text only: `edit`, `restructure` or `remove`;
+   - a targeted read of a file or pattern the existing output already names, such as a rule naming a helper or both variants: `edit` or `flag`;
+   - new evidence from the code: `rerun`. Use `Rerun: required` only when existing output is wrong without it; new discovery is `Rerun: optional`.
+
+   A discovery change needs no note, but add a targeted item when existing output already names what the change needs, so existing repositories get it without a rescan. Before releasing, run the migrate workflow on one real repository: it must start no scanner subagent, and its cost should stay near a text-only migrate.
+3. Add the release to [CHANGELOG.md](../CHANGELOG.md). When a note shipped, tell users to run the migrate workflow, what an existing repository gets from it alone, and what an optional rerun adds.
 4. Commit, tag `v<x.y.z>`, and push the commit and the tag.
 
 ## Scope

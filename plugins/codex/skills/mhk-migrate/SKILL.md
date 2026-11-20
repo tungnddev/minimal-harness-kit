@@ -7,7 +7,7 @@ description: Bring a repository's Codex mhk files up to the installed mhk versio
 
 # mhk migrate for Codex
 
-Upgrade one repository's Codex mhk files — the `AGENTS.md` rules and memory blocks and the owned `.mhk/rules/*.md` files — to the installed mhk, 0.3.1. Use the path given with the invocation, otherwise the current Git repository. Run it after updating mhk, or when another mhk skill or `$mhk-doctor` asks for it. Operate only on explicit invocation.
+Upgrade one repository's Codex mhk files — the `AGENTS.md` rules and memory blocks and the owned `.mhk/rules/*.md` files — to the installed mhk, 0.3.2. Use the path given with the invocation, otherwise the current Git repository. Run it after updating mhk, or when another mhk skill or `$mhk-doctor` asks for it. Operate only on explicit invocation.
 
 - **Notes:** `references/migrations/<layer>/<version>.md` in this skill, one file per release that changed a layer's files.
 - **Memory block template:** [MEMORY_BLOCK.md](../mhk-memory/assets/MEMORY_BLOCK.md), for notes that write the memory block.
@@ -16,9 +16,9 @@ Upgrade one repository's Codex mhk files — the `AGENTS.md` rules and memory bl
 
 ## What this command does
 
-It brings this platform's existing mhk files up to the format of the installed mhk, 0.3.1, by applying the migration notes released since they were last migrated. Then it records 0.3.1 in `.mhk/version.json`. It is the fast path after updating mhk:
+It brings this platform's existing mhk files up to the format of the installed mhk, 0.3.2, by applying the migration notes released since they were last migrated. Then it records 0.3.2 in `.mhk/version.json`. It is the fast path after updating mhk:
 
-- It never scans the code, never invokes a discovery subagent, and never runs builds, tests, installs or generators. A note that needs new evidence names the command to rerun instead.
+- It never scans the code, never invokes a discovery subagent, and never runs builds, tests, installs or generators. A note item may ask for a targeted read of a file or pattern it names; a note that needs new evidence names the command to rerun instead.
 - It changes only mhk-owned text: the mhk blocks in `AGENTS.md` and the owned topics in `.mhk/rules/`. Unlike the other workflows, it may edit every mhk block of this platform, but only as a note directs. Text outside mhk-owned files is reported, never edited.
 - It never sets up a layer that isn't there: `$mhk-rules` and `$mhk-memory` do that, and the doctor lists layers that are not set up. Converting an older form of a layer that is there is a migration, not a setup.
 - It changes only this platform's files and this platform's entry in `.mhk/version.json`.
@@ -43,16 +43,16 @@ mhk writes to `AGENTS.md` only inside its own marked blocks, and each block belo
 `.mhk/version.json` records, per platform, the mhk version that platform's mhk files were last migrated to. It is committed with them, and holds versions only:
 
 ```json
-{ "claude": "0.3.1", "codex": "0.3.1" }
+{ "claude": "0.3.2", "codex": "0.3.2" }
 ```
 
-- This platform's key is `codex`, and the installed mhk is 0.3.1. Read and write only this key; keep the other platform's entry unchanged.
+- This platform's key is `codex`, and the installed mhk is 0.3.2. Read and write only this key; keep the other platform's entry unchanged.
 - This platform's mhk files are the mhk blocks in `AGENTS.md` and the owned topics in `.mhk/rules/`, in their current or older markers. The shared `.mhk/memory/` store does not count.
 - Migration notes ship for these layers. A note is pending when this platform has no entry, or when the note's version is newer than the entry.
 
 | Layer | Migration notes |
 | --- | --- |
-| rules | 0.3.0 |
+| rules | 0.3.0, 0.3.2 |
 | memory | none |
 
 ## 1. Inventory
@@ -62,9 +62,9 @@ Read `AGENTS.md`, the owned topics in `.mhk/rules/`, and `.mhk/version.json`. Fi
 ## 2. Pick the notes
 
 - This platform has no mhk files: there is nothing to migrate. Say which command sets up each layer, and write nothing.
-- The entry is newer than 0.3.1: stop. A newer mhk wrote these files; update mhk first.
+- The entry is newer than 0.3.2: stop. A newer mhk wrote these files; update mhk first.
 - Otherwise, for each layer that has files, take its pending notes, oldest first. With no entry, every note is pending. Notes describe the older shape, so files already in the current shape match nothing.
-- Nothing pending and the entry is 0.3.1: report that the files are up to date, and write nothing.
+- Nothing pending and the entry is 0.3.2: report that the files are up to date, and write nothing.
 - Nothing pending and the entry is older: the only change is the entry.
 
 ## 3. Draft
@@ -77,9 +77,9 @@ Read each picked note. Each item has one kind:
 | `restructure` | Rename, move or split mhk-owned files or markers, keeping their content. |
 | `remove` | Delete an mhk-owned file or section that mhk no longer uses. |
 | `flag` | Needs a person: show the evidence and ask; change nothing. |
-| `rerun` | Needs new evidence from the code: name the command to run and why; change nothing. |
+| `rerun` | Needs new evidence from the code: name the command to run, why, and whether its `Rerun:` line says optional or required; change nothing. |
 
-Apply the items in version order to a draft kept outside the repository. Where two items touch the same text, the later note wins. Apply an item only where its Find matches, and leave everything else exactly as it is, including lines people added inside the blocks. Make a targeted read only where an item asks for one.
+Apply the items in version order to a draft kept outside the repository. Where two items touch the same text, the later note wins. Apply an item only where its Find matches, and leave everything else exactly as it is, including lines people added inside the blocks. Make a targeted read only where an item asks for one: a file it names, or a search for patterns it names, including `git log -S`.
 
 ## 4. Review
 
@@ -87,12 +87,12 @@ Before writing anything, present:
 
 1. one complete diff per affected file, each change labelled with its note version and item title;
 2. each flag, with the lines involved and its question;
-3. each rerun, with the command and the reason;
+3. each rerun, with the command, the reason, and whether it is optional or required;
 4. text outside mhk-owned files that an item matched, as a report only;
-5. the entry change, such as `"codex": "0.2.0"` → `"codex": "0.3.1"`, or the new file.
+5. the entry change, such as `"codex": "0.2.0"` → `"codex": "0.3.2"`, or the new file.
 
 Allow approval or rejection per file. A rejected change and an unanswered flag both count as reviewed: the entry still moves, so they are not raised again. Rejecting the whole migration writes nothing, the entry included.
 
 ## 5. Write and read back
 
-Write only the approved files. Then set this platform's entry to 0.3.1, keeping the other platform's entry, and create `.mhk/version.json` if it is missing. Read each file back against the approved content, and check that every block's markers are single, current and well-formed, and that every owned topic ends with the exact `<!-- mhk:generated -->`. Report mismatches instead of silently changing approved content. Never commit.
+Write only the approved files. Then set this platform's entry to 0.3.2, keeping the other platform's entry, and create `.mhk/version.json` if it is missing. Read each file back against the approved content, and check that every block's markers are single, current and well-formed, and that every owned topic ends with the exact `<!-- mhk:generated -->`. Report mismatches instead of silently changing approved content. Never commit.

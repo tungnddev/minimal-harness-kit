@@ -110,7 +110,7 @@ codex plugin add mhk@minimal-harness-kit-codex
 
 Then work inside your project: in Claude Code run `/reload-plugins` first; in Codex start a new session.
 
-Start with `/mhk:rules` (`$mhk-rules` in Codex): review the proposed diff and commit it. Run `/mhk:memory` once to turn on team memory; from then on, the agent offers to save lasting facts as you work. Rerun either as the project changes. After updating mhk, run `/mhk:migrate` once per repository. Commands run only when you type them.
+Start with `/mhk:rules` (`$mhk-rules` in Codex): review the proposed diff and commit it. Run `/mhk:memory` once to turn on team memory; from then on, the agent offers to save lasting facts as you work. When you correct a convention, the agent suggests `/mhk:rules-add` so the rules grow too. Rerun either as the project changes. After updating mhk, run `/mhk:migrate` once per repository. Commands run only when you type them.
 
 [Team installation and updates →](docs/INSTALL.md) · [Rules and memory in depth →](docs/RULES_AND_MEMORY.md)
 

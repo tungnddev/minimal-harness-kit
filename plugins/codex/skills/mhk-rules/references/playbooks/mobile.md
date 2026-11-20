@@ -6,6 +6,7 @@ Use relevant prompts for mobile apps, cross-platform or native. Follow the share
 
 - **Structure:** runnable app projects, live packages, shared infrastructure, feature boundaries, and each shared package's public entry file.
 - **Screens:** representative state management, navigation and its guards/redirects, app-level dependency wiring (DI container or app-wide providers), deep links, and notification wiring.
+- **State ownership:** which state a screen keeps itself and which the state layer owns, how a screen sees a change the state layer made, and where two places hold the same data.
 - **Platform:** where platform-specific or native-bridge code lives (platform channels, native modules, expect/actual), and how a new capability is declared in platform manifests (permissions, entitlements) alongside its runtime request flow.
 - **Localization:** source/config locations, call convention, locales, how localization is registered at app startup, and generation command/cwd. Preserve package differences.
 - **UI reuse:** public widgets/components, dialogs, lists, forms, and formatters. Read project typography, color, and asset policies separately; one does not imply another.

@@ -2,7 +2,7 @@
 
 It brings this platform's existing mhk files up to the format of the installed mhk, {{version}}, by applying the migration notes released since they were last migrated. Then it records {{version}} in `.mhk/version.json`. It is the fast path after updating mhk:
 
-- It never scans the code, never invokes a discovery subagent, and never runs builds, tests, installs or generators. A note that needs new evidence names the command to rerun instead.
+- It never scans the code, never invokes a discovery subagent, and never runs builds, tests, installs or generators. A note item may ask for a targeted read of a file or pattern it names; a note that needs new evidence names the command to rerun instead.
 - It changes only mhk-owned text: the mhk blocks in `{{root_file}}` and the owned topics in `{{rules_dir}}/`. Unlike the other workflows, it may edit every mhk block of this platform, but only as a note directs. Text outside mhk-owned files is reported, never edited.
 - It never sets up a layer that isn't there: {{rules_command}} and {{memory_command}} do that, and the doctor lists layers that are not set up. Converting an older form of a layer that is there is a migration, not a setup.
 - It changes only this platform's files and this platform's entry in `.mhk/version.json`.
@@ -33,9 +33,9 @@ Read each picked note. Each item has one kind:
 | `restructure` | Rename, move or split mhk-owned files or markers, keeping their content. |
 | `remove` | Delete an mhk-owned file or section that mhk no longer uses. |
 | `flag` | Needs a person: show the evidence and ask; change nothing. |
-| `rerun` | Needs new evidence from the code: name the command to run and why; change nothing. |
+| `rerun` | Needs new evidence from the code: name the command to run, why, and whether its `Rerun:` line says optional or required; change nothing. |
 
-Apply the items in version order to a draft kept outside the repository. Where two items touch the same text, the later note wins. Apply an item only where its Find matches, and leave everything else exactly as it is, including lines people added inside the blocks. Make a targeted read only where an item asks for one.
+Apply the items in version order to a draft kept outside the repository. Where two items touch the same text, the later note wins. Apply an item only where its Find matches, and leave everything else exactly as it is, including lines people added inside the blocks. Make a targeted read only where an item asks for one: a file it names, or a search for patterns it names, including `git log -S`.
 
 ## 4. Review
 
@@ -43,7 +43,7 @@ Before writing anything, present:
 
 1. one complete diff per affected file, each change labelled with its note version and item title;
 2. each flag, with the lines involved and its question;
-3. each rerun, with the command and the reason;
+3. each rerun, with the command, the reason, and whether it is optional or required;
 4. text outside mhk-owned files that an item matched, as a report only;
 5. the entry change, such as `"{{platform_key}}": "0.2.0"` → `"{{platform_key}}": "{{version}}"`, or the new file.
 

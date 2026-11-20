@@ -12,7 +12,11 @@ If the rule already exists, point to it and make no change. Otherwise keep the u
 
 {{> version_check }}
 
-On this fast path, write only inside the rules block; if it is absent, propose a minimal one.
+On this fast path, write only inside the rules block; if it is absent, propose a minimal one that ends with this section, exactly:
+
+```markdown
+{{> rules_reminder }}
+```
 
 Topic files under `{{rules_dir}}/` must start with `paths:` frontmatter and end with `<!-- mhk:generated -->`. Never overwrite an unmarked topic; use a non-colliding destination or resolve the conflict. Keep scopes accurate and preserve other rules.
 

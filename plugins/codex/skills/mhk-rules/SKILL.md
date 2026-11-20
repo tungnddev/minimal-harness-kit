@@ -82,26 +82,26 @@ mhk writes to `AGENTS.md` only inside its own marked blocks, and each block belo
 `.mhk/version.json` records, per platform, the mhk version that platform's mhk files were last migrated to. It is committed with them, and holds versions only:
 
 ```json
-{ "claude": "0.3.1", "codex": "0.3.1" }
+{ "claude": "0.3.2", "codex": "0.3.2" }
 ```
 
-- This platform's key is `codex`, and the installed mhk is 0.3.1. Read and write only this key; keep the other platform's entry unchanged.
+- This platform's key is `codex`, and the installed mhk is 0.3.2. Read and write only this key; keep the other platform's entry unchanged.
 - This platform's mhk files are the mhk blocks in `AGENTS.md` and the owned topics in `.mhk/rules/`, in their current or older markers. The shared `.mhk/memory/` store does not count.
 - Migration notes ship for these layers. A note is pending when this platform has no entry, or when the note's version is newer than the entry.
 
 | Layer | Migration notes |
 | --- | --- |
-| rules | 0.3.0 |
+| rules | 0.3.0, 0.3.2 |
 | memory | none |
 
 **Version check.** This skill writes the **rules** layer. Check the version file before any scan or draft:
 
 - This platform has mhk files but no entry → stop: they predate version tracking; run `$mhk-migrate` first.
-- The entry is newer than 0.3.1 → stop: a newer mhk wrote these files; update mhk first.
+- The entry is newer than 0.3.2 → stop: a newer mhk wrote these files; update mhk first.
 - A note for the layer you write is pending → stop: run `$mhk-migrate` first.
 - The file isn't valid JSON, or the entry isn't a version → stop and ask the user to fix it.
 
-Otherwise continue and leave the entry unchanged: only `$mhk-migrate` moves it. The exception is a platform's first mhk files: when this platform has no mhk files and no entry, add the entry with 0.3.1 to the same diff, creating the file if it is missing.
+Otherwise continue and leave the entry unchanged: only `$mhk-migrate` moves it. The exception is a platform's first mhk files: when this platform has no mhk files and no entry, add the entry with 0.3.2 to the same diff, creating the file if it is missing.
 
 **Root `AGENTS.md`.** This skill owns only the rules block. If `AGENTS.md` has no rules block, add one alongside the existing content — never reinterpret the file as owned.
 
@@ -109,13 +109,14 @@ Include a short repository description, verified common commands with working di
 
 ### Select and check
 
-Use the cartographer's compact report to choose useful overview guidance. Keep the target repository read-only until approval. Reuse its sources; make targeted reads only where a consequential claim is unsupported or unclear. Search once for a counterexample to each claim that says all, every, never or only, and recheck each wiring step against what actually loads it. Do not repeat the scan or require a separate evidence/decision table.
+Use the cartographer's compact report to choose useful overview guidance. Keep the target repository read-only until approval. Reuse its sources; make targeted reads only where a consequential claim is unsupported or unclear. Search once for a counterexample to each claim that says all, every, never or only, and recheck each wiring step against what actually loads it. For each variant pair the report leaves open, check which variant recent commits add with a read-only history search, such as `git log -S`. Ask once about every pair that stays unclear, showing where each variant lives, and keep each answer as a brief in-band comment beside its rule. Do not repeat the scan or require a separate evidence/decision table.
 
 Check that named paths, commands, and APIs have support. Preserve command working directories and prerequisites. List only commands that exist; omit a missing kind instead of stating that it is absent. Name the narrowest existing command that checks a change, such as analyze, lint or typecheck on the touched package. Distinguish inspection from execution. Keep observed preferences scoped, preserve explicit policy and known exceptions, and describe exemplars by the aspect they illustrate. Ask only for consequential missing information or project intent, respecting settled decisions. Omit weak new claims; account for unresolved existing items rather than silently dropping them.
 
 ### Render concise guidance
 
-- Put the repository overview, useful commands, essential cross-cutting rules, and topic routing in the `AGENTS.md` rules block. Omit unnecessary sections.
+- Put the repository overview, useful commands, essential cross-cutting rules, and topic routing in the `AGENTS.md` rules block, ending with its fixed `## Keeping rules current` section. Omit unnecessary sections.
+- Name a legacy variant and where it still lives in the rule that replaces it, so nearby code isn't copied.
 - Put scoped rules, compact reuse tables, and relevant exemplar pointers/wiring in `.mhk/rules/<topic>.md`, translating applicability into `paths:`. Keep each detail in one home; leave implementation details in source code.
 - Prefer a short instruction or purpose plus a source pointer. Retain policy provenance, settled choices, and exceptions that change its meaning. Omit confidence labels, counts, scan history, and routine evidence from coding context.
 - Preserve useful existing wording, filenames, ordering, and human content. Explain corrections, consolidations, and proposed removals. Unchanged supported guidance should produce no diff; shortening is not permission to discard confirmed requirements.
@@ -134,11 +135,11 @@ For every hard-constraint finding, retain its instructional rule and pass `opera
 
 ### Review and apply
 
-Read the root and topic documents together before approval, including relevant human guidance. Check working pointers, supported wording, important exceptions, obvious contradictions, and duplicate meaning. Check each exemplar against the proposed rules; if it breaks one, choose another or name the deviation. Consider ordinary work and new-file creation: can the agent find the necessary guidance without unrelated documents? Keep this a brief review, not a full application audit or mandatory task-size report.
+Read the root and topic documents together before approval, including relevant human guidance. Check working pointers, supported wording, important exceptions, obvious contradictions (including human guidance, such as "follow the surrounding code", that leads to a legacy variant), and duplicate meaning. Check each exemplar against the proposed rules; if it breaks one, choose another or name the deviation. Consider ordinary work and new-file creation: can the agent find the necessary guidance without unrelated documents? Keep this a brief review, not a full application audit or mandatory task-size report.
 
 Check the selected instruction files and `AGENTS.md` index within the target repository. Its task rows must support planning/new files and route consumers to relevant `.mhk/rules/` documents without unrelated catalogs. This is model-directed retrieval, not automatic glob loading. Respect instruction conflicts and host limits; report important gaps or unavailable external context without adding another reference directory.
 
-Resolve concrete problems and recheck affected content. Present the complete proposed content or diff for every affected file, including new topics, with a short summary of meaningful changes, retained decisions, and limitations. Obtain the required content and separate native-configuration approvals. After partial approval, ensure accepted links and instructions remain consistent; obtain approval for any revised proposal before writing.
+Resolve concrete problems and recheck affected content. Present the complete proposed content or diff for every affected file, including new topics, with a short summary of meaningful changes, retained decisions, and limitations. In that summary, list each rule that only guards a trap in the code with the file whose fix would remove it; keep this out of the rules themselves. Obtain the required content and separate native-configuration approvals. After partial approval, ensure accepted links and instructions remain consistent; obtain approval for any revised proposal before writing.
 
 Read back applied files against the approved content. Check markers/frontmatter, links, and platform-specific preservation/configuration requirements. Report mismatches rather than silently changing approved content. Keep working notes temporary, outside the target repository.
 

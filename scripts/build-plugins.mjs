@@ -9,6 +9,7 @@ const sharedFragments = {
   rules_template: 'core/rules/templates/rules.md.tmpl',
   rules_workflow: 'core/rules/workflow.md.tmpl',
   rules_add_workflow: 'core/rules/add-workflow.md.tmpl',
+  rules_reminder: 'core/rules/reminder.md.tmpl',
   root_blocks: 'core/shared/root-blocks.md.tmpl',
   memory_store: 'core/memory/store.md.tmpl',
   doctor_workflow: 'core/doctor/workflow.md.tmpl',
@@ -31,6 +32,7 @@ const targets = {
       rules_dir: '.claude/rules',
       rule_commands: '`/mhk:rules`, `/mhk:doctor`, `/mhk:rules-add`',
       rules_command: '`/mhk:rules`',
+      rules_add_command: '`/mhk:rules-add`',
       memory_command: '`/mhk:memory`',
       migrate_command: '`/mhk:migrate`',
       platform_key: 'claude',
@@ -48,6 +50,7 @@ const targets = {
       rules_dir: '.mhk/rules',
       rule_commands: '`$mhk-rules`, `$mhk-rules-add`',
       rules_command: '`$mhk-rules`',
+      rules_add_command: '`$mhk-rules-add`',
       memory_command: '`$mhk-memory`',
       migrate_command: '`$mhk-migrate`',
       platform_key: 'codex',
@@ -116,6 +119,10 @@ export function validateMigrationNote(layer, filename, content, version) {
   for (const item of items) {
     const kind = item.match(/^Kind: (\S+)$/m)?.[1];
     if (!migrationKinds.includes(kind)) throw new Error(`core/${layer}/migrations/${filename}: item "${item.split('\n')[0]}" needs Kind: ${migrationKinds.join(' | ')}`);
+    // A rerun costs a full discovery pass, so each one must say whether users can skip it.
+    if (kind === 'rerun' && !/^Rerun: (?:optional|required)$/m.test(item)) {
+      throw new Error(`core/${layer}/migrations/${filename}: rerun item "${item.split('\n')[0]}" needs Rerun: optional | required`);
+    }
   }
   return match[1];
 }

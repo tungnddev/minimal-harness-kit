@@ -2,6 +2,22 @@
 
 Each release raises the plugin version. Claude Code and Codex download a new copy only when it changes; see [updating](docs/INSTALL.md#updating).
 
+## 0.3.2 — 2026-11-20
+
+After updating, run `/mhk:migrate` (Claude Code) or `$mhk-migrate` (Codex) once in each repository with mhk rules. It doesn't scan the code. From that alone, an existing repository gets:
+- the rules reminder;
+- where a legacy variant still lives, in rules that already name both ways;
+- a list of rules that only guard a trap in the code.
+
+An optional `/mhk:rules` or `$mhk-rules` rerun adds the new discovery: write follow-ups, status transitions, state ownership, and variants no rule names yet.
+
+- Rules grow task by task. Every rules block ends with a fixed `## Keeping rules current` section. When you correct how code should be written here, the agent offers once, after the task, to record it as a rule. It quotes the rule and suggests `/mhk:rules-add` or `$mhk-rules-add`, and never adds it itself. When a rule steered it wrong, it names that rule and suggests rerunning the rules workflow.
+- Coexisting variants of a convention are marked scoped or legacy from written policy, a correctness reason or the direction of recent commits, never from how often each appears. Unclear pairs are asked about once, and each answer stays beside its rule. A legacy rule names the old variant and where it still lives.
+- The backend playbook asks what must follow a write (jobs, notifications, realtime pushes, caches, counters), how a repeated write is blocked, and which status transitions exist and what they trigger.
+- The mobile and frontend playbooks ask who owns each piece of state, how a screen sees a change made elsewhere, and where two places hold the same data.
+- The review summary lists each rule that only guards a trap in the code, with the file whose fix would remove it. The rule files themselves don't mention the fix.
+- Migrate can bring more to existing repositories without a rescan. A note item may ask for a targeted read: a file the existing rules name, or a search for patterns they name, including `git log -S`. Each rerun now says whether it's optional or required, and the build rejects a rerun that doesn't.
+
 ## 0.3.1 — 2026-11-13
 
 No migration note: existing mhk files stay valid. Run `/mhk:rules` or `$mhk-rules` again to apply the new checks to a repository's rules.
