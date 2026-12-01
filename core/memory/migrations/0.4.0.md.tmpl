@@ -1,0 +1,16 @@
+# Memory layer, 0.4.0
+
+## Memory block retired
+Kind: remove
+Where: the memory block in `{{root_file}}`.
+Find: `<!-- mhk:memory:begin -->` … `<!-- mhk:memory:end -->`.
+Change: delete the block and the blank line before it. If it holds lines a person added, beyond the `## Team memory` heading, the shared-facts line and the offer to share facts, list them as a flag first. Change nothing else.
+Why: the memory layer is retired; what the code can't show goes to rules through {{rules_command}}.
+
+## Shared facts
+Kind: rerun
+Rerun: optional
+Where: `.mhk/memory/`.
+Find: fact files in `.mhk/memory/`.
+Report: run {{rules_command}}. Its next update reads the facts once, proposes the ones that are rules, and offers to delete the folder.
+Why: migrate never edits the store, and a fact becomes a rule only with the code as evidence.

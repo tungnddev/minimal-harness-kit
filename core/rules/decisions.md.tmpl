@@ -1,0 +1,12 @@
+### Decision records
+
+Records live in the repository's decision folder: `docs/decisions/`, `docs/adr/` or `doc/adr/`. If it already has records, follow their naming and template. Otherwise name a record `<date of the choice>-<title-with-dashes>.md` and use MADR 4.0.0 minimal (`status`, `date`, Context and Problem Statement, Considered Options, Decision Outcome, More Information). Never number records or keep an index file.
+
+- A rule that came from the developer picking one of at least two named options (a question, an approved plan's alternatives, the assistant message before a bare pick), where the reason compares them, gets a record. That includes a rule that already exists. When one clause gives the reason, the rule's reason is enough. A choice whose result isn't a rule gets no record.
+- The record states the problem, each option with its main pro and con as stated then, and `Chosen option: "<option>", because <reason>`. The reason is the developer's words, else "recommended by the agent, accepted" with the agent's reason. `date` is the date of the choice. Omit `decision-makers`. More Information: "Recorded by {{rules_command}} from <source>, <date>."
+- The rule line ends `(why: <record path>)`. For an existing rule, that suffix is the only change.
+- A choice from an older conversation whose option the code doesn't have yet: ask whether it's still the plan before recording.
+- A record that replaces an older one sets the older one's status to `superseded by <file name>` in the same change. Change nothing else in an accepted record.
+- Report under "Decision records": each record with its rule line, then "decisions found · records proposed · accepted".
+
+With no decision folder, `add` records nothing. Setup, the update and rescan ask once, the first time they find a decision, whether to start records in `docs/decisions/`. Yes: the first record creates it. No: save `"decisions": "off"` with the marks and don't ask again.

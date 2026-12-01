@@ -8,11 +8,11 @@ Change: replace them with `<!-- mhk:rules:begin -->` … `<!-- mhk:rules:end -->
 Why: the other workflows now write only the current markers; only this migration converts the older ones.
 
 ## Memory pointer inside the rules block
-Kind: restructure
+Kind: remove
 Where: the rules block in `{{root_file}}`.
 Find: a memory pointer inside the rules block: a Project memory subsection, or a line pointing at `.mhk/memory/MEMORY.md`.
-Change: remove it. When `{{root_file}}` has no memory block yet, add one right after the rules block, with the exact content of the memory block template this command names, so team memory keeps loading. If `.mhk/memory/MEMORY.md` is missing, report it: {{memory_command}} creates it.
-Why: the memory layer owns its own block; the pointer is that block's older form.
+Change: remove it. Change nothing else.
+Why: the memory layer is retired; what the code can't show goes to rules.
 
 ## Absent command kinds
 Kind: edit

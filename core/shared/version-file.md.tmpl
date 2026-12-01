@@ -7,7 +7,7 @@
 ```
 
 - This platform's key is `{{platform_key}}`, and the installed mhk is {{version}}. Read and write only this key; keep the other platform's entry unchanged.
-- This platform's mhk files are the mhk blocks in `{{root_file}}` and the owned topics in `{{rules_dir}}/`, in their current or older markers. The shared `.mhk/memory/` store does not count.
+- This platform's mhk files are the mhk blocks in `{{root_file}}` and the owned topics in `{{rules_dir}}/`, in their current or older markers. `.mhk/local.json` and a leftover `.mhk/memory/` do not count.
 - Migration notes ship for these layers. A note is pending when this platform has no entry, or when the note's version is newer than the entry.
 
 {{migration_notes}}

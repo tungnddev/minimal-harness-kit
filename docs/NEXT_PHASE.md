@@ -2,7 +2,7 @@
 
 Status: proposed scope, not implemented.
 
-MHK already ships **rules**, the **rules-add** fast path, and **shared team memory** for Claude and Codex, plus a read-only doctor on both. See [the current setup](RULES_AND_MEMORY.md). Both plugins are implemented; their main differences are native rule loading and memory integration. The additions below are proposals, not current commands or automatic behavior.
+MHK already ships **rules** for Claude and Codex (set up, updated from conversations and code changes, and added one at a time), plus migrate and a read-only doctor on both. See [the current setup](RULES.md). Both plugins are implemented; their main difference is native rule loading. The additions below are proposals, not current commands or automatic behavior.
 
 Next, we focus on two additions, plus research for a third:
 
@@ -240,7 +240,7 @@ The exemption list doubles as the fix list. The report starts with the existing 
   - which files are generated;
   - how a repeated write is blocked;
   - what must follow a write.
-- `/mhk:rules-add` records the answers.
+- `/mhk:rules add` records the answers.
 - Checks go in from day one, with nothing to exempt.
 - The agent scaffolds with the official generator.
 - The first real feature becomes the example. Then run `/mhk:rules` and `/mhk:testing`.
@@ -250,7 +250,7 @@ The exemption list doubles as the fix list. The report starts with the existing 
 - **Rescue** in this order:
   1. Pin the main journeys. This needs a testing mode where the expected result is today's output.
   2. Build the gate: strict types, lint including anti-slop rules, and CI with an exemption list.
-  3. Write a one-page principles list and record it with `/mhk:rules-add`.
+  3. Write a one-page principles list and record it with `/mhk:rules add`.
   4. Migrate one feature at a time: callers first, then delete the legacy variant.
   5. Sweep dead code, narrating comments and duplicate helpers.
   6. Add diff review last.

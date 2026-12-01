@@ -2,13 +2,13 @@
 
 Use this only after an import was chosen. An import **validates the existing Claude inventory against current evidence**; it is not a copy, and it does not silently turn into a broad discovery scan for unrelated new conventions. (A later normal rerun, or an explicit fresh scan, handles new discoveries.) Use [repo-cartographer.md](repo-cartographer.md) for focused discovery and source checks.
 
-All sources are **read-only**: `CLAUDE.md`, `.claude/rules/`, `.claude/settings.json`, and `.mhk/memory/`. Never modify them, whatever their ownership.
+All sources are **read-only**: `CLAUDE.md`, `.claude/rules/`, and `.claude/settings.json`. Never modify them, whatever their ownership.
 
 ## 1. Complete inventory
 
 Build a numbered inventory of every item before verifying anything. Include:
 
-- every command, rule, signpost (the one-line pointers to `.claude/rules/` files), exemplar pointer, anti-exemplar, divergence-resolution comment, and Unconfirmed entry inside the `CLAUDE.md` rules block (`<!-- mhk:rules:begin -->` … `<!-- mhk:rules:end -->`, or an older `<!-- mhk:managed:begin -->` … `<!-- mhk:managed:end -->` or `<!-- BEGIN: ai-guide -->` … `<!-- END: ai-guide -->` pair). Do not import the Claude memory block or an older memory pointer inside the rules block: `$mhk-memory` sets up Codex's own memory block;
+- every command, rule, signpost (the one-line pointers to `.claude/rules/` files), exemplar pointer, anti-exemplar, divergence-resolution comment, and Unconfirmed entry inside the `CLAUDE.md` rules block (`<!-- mhk:rules:begin -->` … `<!-- mhk:rules:end -->`, or an older `<!-- mhk:managed:begin -->` … `<!-- mhk:managed:end -->` or `<!-- BEGIN: ai-guide -->` … `<!-- END: ai-guide -->` pair). Do not import a Claude memory block or an older memory pointer inside the rules block: the memory layer is retired;
 - every `.claude/rules/*.md` file, and within each: its `paths:` globs, each rule statement, and **every catalog row** individually;
 - every relevant `permissions.deny` (and `allow`, where it qualifies a deny) entry in `.claude/settings.json` — read the actual settings, because prose in rule files may omit `Read` restrictions or misstate them.
 
@@ -47,7 +47,7 @@ Verification checks, as applicable to the item:
 
 Do not carry historical percentages forward as current facts. Prefer a supported scoped description, proposing removal of obsolete measurement text while preserving its useful meaning. Recount only if the number itself changes a consequential decision. Observed conventions remain preferences unless policy or a correctness reason supports a requirement.
 
-**Policy versus prevalence.** A human-stated requirement is not invalidated by violating code; label the violations. Read relevant committed `.mhk/memory/` facts when they explain an exception or a settled decision, and qualify or flag conflicting items rather than copying behavior that memory says is obsolete. Never read native/personal memory stores.
+**Policy versus prevalence.** A human-stated requirement is not invalidated by violating code; label the violations. Never read `.mhk/memory/` or native/personal memory stores.
 
 ## 3. Preserve content
 
@@ -63,7 +63,7 @@ Allowed changes to verified content are limited to:
 - the ownership marker becoming the exact short form;
 - removal or correction of Claude-only enforcement claims — e.g. "Edit-denied in `.claude/settings.json`" must not survive as a Codex enforcement promise; reword it as an instruction unless a validated Codex restriction exists (see [permissions.md](permissions.md)).
 
-Explain every substantive omission **individually** in the import summary, citing its inventory number. Claude-only references to other commands (`/mhk:memory`, `/mhk:rules-add`) are rewritten or dropped with a note.
+Explain every substantive omission **individually** in the import summary, citing its inventory number. Claude command names (`/mhk:rules`, `/mhk:doctor`) are rewritten to their Codex form or dropped with a note.
 
 ## 4. Hard constraints
 

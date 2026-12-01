@@ -1,0 +1,16 @@
+# Rules layer, 0.4.0
+
+## Add command in the reminder
+Kind: edit
+Where: the `## Keeping rules current` section of the rules block in `{{root_file}}`.
+Find: the line that suggests running the separate add command, `rules-add`.
+Change: name {{rules_add_command}} instead. Change nothing else.
+Why: adding one rule is now part of {{rules_command}}.
+
+## Learning from conversations
+Kind: rerun
+Rerun: optional
+Where: the rules layer.
+Find: rules on this platform.
+Report: each developer runs {{rules_command}} on their own machine. The first run asks how far back to read their conversations and checks every rule once; later runs read only what's new.
+Why: rules now learn from conversations, which only each developer's machine has.

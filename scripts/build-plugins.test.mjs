@@ -33,13 +33,13 @@ test('packages retain host entry points and render only their own rule behavior'
   assert.match(claude.get('agents/repo-cartographer.md'), /\nomitClaudeMd: true\n[\s\S]*?\n---/);
   assert.match(codex.get('skills/mhk-rules/SKILL.md'), /^---\nname: mhk-rules\n/);
   assert.match(codex.get('skills/mhk-rules/agents/openai.yaml'), /allow_implicit_invocation: false/);
-  assert.match(codex.get('skills/mhk-rules-add/SKILL.md'), /^---\nname: mhk-rules-add\n/);
-  assert.match(codex.get('skills/mhk-rules-add/agents/openai.yaml'), /allow_implicit_invocation: false/);
+  for (const route of ['scan', 'update', 'add']) assert.ok(codex.has(`skills/mhk-rules/references/${route}.md`), route);
   assert.match(codex.get('skills/mhk-migrate/SKILL.md'), /^---\nname: mhk-migrate\n/);
   assert.match(codex.get('skills/mhk-migrate/agents/openai.yaml'), /allow_implicit_invocation: false/);
 
   // Commands run only when typed; the host enforces it, not the command body.
-  for (const command of ['rules', 'rules-add', 'memory', 'doctor', 'migrate']) {
+  assert.deepEqual([...claude.keys()].filter(name => name.startsWith('commands/')).sort(), ['commands/doctor.md', 'commands/migrate.md', 'commands/rules.md']);
+  for (const command of ['rules', 'doctor', 'migrate']) {
     const frontmatter = claude.get(`commands/${command}.md`).match(/^---\n([\s\S]*?)\n---\n/)[1];
     assert.match(frontmatter, /^disable-model-invocation: true$/m);
   }
@@ -47,89 +47,117 @@ test('packages retain host entry points and render only their own rule behavior'
   assert.match(codex.get('skills/mhk-doctor/SKILL.md'), /^---\nname: mhk-doctor\n/);
   assert.match(codex.get('skills/mhk-doctor/agents/openai.yaml'), /allow_implicit_invocation: false/);
 
-  const addWorkflow = await readFile(path.join(repositoryRoot, 'core/rules/add-workflow.md.tmpl'), 'utf8');
-  const rulesReminder = await readFile(path.join(repositoryRoot, 'core/rules/reminder.md.tmpl'), 'utf8');
-  const doctorWorkflow = await readFile(path.join(repositoryRoot, 'core/doctor/workflow.md.tmpl'), 'utf8');
-  const rootBlocks = await readFile(path.join(repositoryRoot, 'core/shared/root-blocks.md.tmpl'), 'utf8');
-  const memoryStore = await readFile(path.join(repositoryRoot, 'core/memory/store.md.tmpl'), 'utf8');
-  const versionFile = await readFile(path.join(repositoryRoot, 'core/shared/version-file.md.tmpl'), 'utf8');
-  const versionCheck = await readFile(path.join(repositoryRoot, 'core/shared/version-check.md.tmpl'), 'utf8');
-  const migrateWorkflow = await readFile(path.join(repositoryRoot, 'core/migrate/workflow.md.tmpl'), 'utf8');
-  const { version } = JSON.parse(await readFile(path.join(repositoryRoot, 'package.json'), 'utf8'));
+  const read = source => readFile(path.join(repositoryRoot, source), 'utf8');
+  const shared = {
+    root_blocks: await read('core/shared/root-blocks.md.tmpl'),
+    version_file: await read('core/shared/version-file.md.tmpl'),
+    version_check: await read('core/shared/version-check.md.tmpl'),
+    local_state: await read('core/shared/local-state.md.tmpl'),
+    rules_reminder: await read('core/rules/reminder.md.tmpl'),
+    rules_one_rule: await read('core/rules/one-rule.md.tmpl'),
+    rules_decisions: await read('core/rules/decisions.md.tmpl'),
+    rules_collect: await read('core/rules/collect.md.tmpl'),
+  };
+  const addWorkflow = await read('core/rules/add-workflow.md.tmpl');
+  const updateWorkflow = await read('core/rules/update-workflow.md.tmpl');
+  const doctorWorkflow = await read('core/doctor/workflow.md.tmpl');
+  const migrateWorkflow = await read('core/migrate/workflow.md.tmpl');
+  const { version } = JSON.parse(await read('package.json'));
   const migration_notes = await migrationTable(repositoryRoot, version);
-  for (const [platform, files, entry, doctor, writers, migrate] of [
-    ['claude', claude, 'commands/rules-add.md', 'commands/doctor.md', ['commands/rules.md', 'commands/memory.md'], 'commands/migrate.md'],
-    ['codex', codex, 'skills/mhk-rules-add/SKILL.md', 'skills/mhk-doctor/SKILL.md', ['skills/mhk-rules/SKILL.md', 'skills/mhk-memory/SKILL.md'], 'skills/mhk-migrate/SKILL.md'],
+  for (const [platform, files, router, scan, update, add, doctor, migrate] of [
+    ['claude', claude, 'commands/rules.md', 'references/rules-scan.md', 'references/rules-update.md', 'references/rules-add.md', 'commands/doctor.md', 'commands/migrate.md'],
+    ['codex', codex, 'skills/mhk-rules/SKILL.md', 'skills/mhk-rules/references/scan.md', 'skills/mhk-rules/references/update.md', 'skills/mhk-rules/references/add.md', 'skills/mhk-doctor/SKILL.md', 'skills/mhk-migrate/SKILL.md'],
   ]) {
-    const discovery = await readFile(path.join(repositoryRoot, `adapters/${platform}/fragments/rule-discovery.md`), 'utf8');
+    const fragments = { ...shared };
+    for (const name of ['rule_discovery', 'permission_proposals', 'collect_sources']) {
+      fragments[name] = await read(`adapters/${platform}/fragments/${name.replaceAll('_', '-')}.md`);
+    }
     const variables = {
       root_file: platform === 'claude' ? 'CLAUDE.md' : 'AGENTS.md',
       rules_dir: platform === 'claude' ? '.claude/rules' : '.mhk/rules',
       rules_command: platform === 'claude' ? '`/mhk:rules`' : '`$mhk-rules`',
-      rules_add_command: platform === 'claude' ? '`/mhk:rules-add`' : '`$mhk-rules-add`',
-      memory_command: platform === 'claude' ? '`/mhk:memory`' : '`$mhk-memory`',
+      rules_add_command: platform === 'claude' ? '`/mhk:rules add`' : '`$mhk-rules add`',
+      rules_rescan_command: platform === 'claude' ? '`/mhk:rules rescan`' : '`$mhk-rules rescan`',
       migrate_command: platform === 'claude' ? '`/mhk:migrate`' : '`$mhk-migrate`',
       platform_key: platform,
       version,
       migration_notes,
     };
-    const shared = { root_blocks: rootBlocks, version_file: versionFile, version_check: versionCheck, memory_store: memoryStore };
-    const expected = renderTemplate(addWorkflow, variables, { ...shared, rule_discovery: discovery, rules_reminder: rulesReminder });
-    assert.ok(files.get(entry).includes(expected.trimEnd()));
-    // Both doctors check against the same ownership contract, version file and store format the writers use.
-    const checks = renderTemplate(doctorWorkflow, variables, shared);
-    assert.ok(files.get(doctor).includes(checks.trimEnd()));
-    // Every writer runs the same version check; migrate is the one workflow that moves the entry.
-    for (const writer of writers) {
-      assert.ok(files.get(writer).includes(renderTemplate(versionCheck, variables, {}).trimEnd()), `${platform}/${writer}`);
-    }
-    assert.ok(files.get(migrate).includes(renderTemplate(migrateWorkflow, variables, shared).trimEnd()));
+    const render = source => renderTemplate(source, variables, fragments).trimEnd();
+    // Each route reference carries only its own steps.
+    assert.ok(files.get(add).includes(render(addWorkflow)), `${platform}/${add}`);
+    assert.ok(files.get(update).includes(render(updateWorkflow)), `${platform}/${update}`);
+    for (const name of [update, add]) assert.ok(files.get(name).includes(render(shared.rules_one_rule)), `${platform}/${name}`);
+    for (const name of [scan, update]) assert.ok(files.get(name).includes(render(shared.rules_collect)), `${platform}/${name}`);
+    for (const name of [router, scan]) assert.ok(!files.get(name).includes('### One rule in'), `${platform}/${name}`);
+    assert.ok(!files.get(add).includes('### Collect from conversations'), `${platform}/${add}`);
+    // A hard constraint gets its native restriction on every route that writes rules, once each, and the router stays lean.
+    const proposals = fragments.permission_proposals.trimEnd();
+    for (const name of [scan, update, add]) assert.equal(files.get(name).split(proposals).length - 1, 1, `${platform}/${name}`);
+    assert.ok(!files.get(router).includes(proposals));
+    // The router holds the shared contract; it is the only writer, so the version check lives there.
+    assert.ok(files.get(router).includes(renderTemplate(shared.version_check, variables, {}).trimEnd()), `${platform}/${router}`);
+    assert.ok(files.get(router).includes(render(shared.local_state)), `${platform}/${router}`);
+    assert.match(files.get(router), /Rescan runs only on the word or a confirmed question\./);
+    for (const name of [scan, update, add]) assert.ok(!files.get(name).includes('Check the version file before any scan or draft'), `${platform}/${name}`);
+    assert.match(files.get(update), /never more than one check of every rule against the current code/);
+    // Both doctors check against the same ownership contract, version file and run state the router uses.
+    assert.ok(files.get(doctor).includes(render(doctorWorkflow)));
+    assert.ok(files.get(migrate).includes(render(migrateWorkflow)));
     assert.doesNotMatch(files.get(migrate), /repo-cartographer|testing-scout/);
+
+    // Decision records are one fragment: once in each route reference that collects or adds, nowhere else.
+    const decisions = render(shared.rules_decisions);
+    for (const [filename, content] of files) {
+      const expected = [scan, update, add].includes(filename) ? 1 : 0;
+      assert.equal(content.split(decisions).length - 1, expected, `${platform}/${filename}`);
+      assert.equal(content.split('(why: ').length - 1, expected, `${platform}/${filename}`);
+    }
   }
 
-  // The platform question is the only source choice; the old explicit modes are gone.
-  assert.match(claude.get('commands/rules.md'), /^argument-hint: "\[path\]"$/m);
-  assert.match(claude.get('commands/rules.md'), /\*\*Import and verify Codex rules \(recommended\)\*\*/);
-  assert.match(codex.get('skills/mhk-rules/SKILL.md'), /\*\*Import and verify existing Claude rules \(recommended\)\*\*/);
+  // The hint names the default; the platform question is the only source choice.
+  assert.match(claude.get('commands/rules.md'), /^argument-hint: "\[update \(default\) \| add <rule> \| rescan\]"$/m);
+  assert.match(codex.get('skills/mhk-rules/SKILL.md'), /^description: .*\(the default, or `update`\)/m);
+  assert.match(claude.get('references/rules-scan.md'), /\*\*Import and verify Codex rules \(recommended\)\*\*/);
+  assert.match(codex.get('skills/mhk-rules/references/scan.md'), /\*\*Import and verify existing Claude rules \(recommended\)\*\*/);
   for (const files of [claude, codex]) {
     for (const [filename, content] of files) {
       assert.doesNotMatch(content, /mhk:rules migrate|mhk-rules migrate|Explicit `(?:migrate|fresh)`|explicitly requested `migrate`/, filename);
+      // The retired commands are never named.
+      assert.doesNotMatch(content, /\/mhk:rules-add|\$mhk-rules-add|\/mhk:memory\b|\$mhk-memory|mhk-memory\//, filename);
     }
   }
   // Only the migrate notes still describe how to convert older markers.
-  for (const filename of ['commands/rules.md', 'commands/rules-add.md', 'templates/RULES_TEMPLATE.md']) {
+  for (const filename of ['commands/rules.md', 'references/rules-add.md', 'templates/RULES_TEMPLATE.md']) {
     assert.doesNotMatch(claude.get(filename), /upgrad(?:e|ing) (?:its |their )?markers|Legacy markers/, filename);
   }
   assert.equal(claude.get('migrations/rules/0.3.0.md').includes('CLAUDE.md'), true);
   assert.equal(codex.get('skills/mhk-migrate/references/migrations/rules/0.3.0.md').includes('AGENTS.md'), true);
-  assert.match(migration_notes, /\| rules \| 0\.3\.0, 0\.3\.2 \|\n\| memory \| none \|/);
-  // The rules block's one fixed section reaches both root templates, rules-add and the 0.3.2 note.
+  assert.match(migration_notes, /\| rules \| 0\.3\.0, 0\.3\.2, 0\.4\.0 \|\n\| memory \| 0\.4\.0 \|/);
+  // The rules block's one fixed section reaches both root templates, both add references and the 0.3.2 note.
   for (const [files, names, command] of [
-    [claude, ['templates/CLAUDE_TEMPLATE.md', 'commands/rules-add.md', 'migrations/rules/0.3.2.md'], '`/mhk:rules-add`'],
-    [codex, ['skills/mhk-rules/assets/AGENTS_TEMPLATE.md', 'skills/mhk-rules-add/SKILL.md', 'skills/mhk-migrate/references/migrations/rules/0.3.2.md'], '`$mhk-rules-add`'],
+    [claude, ['templates/CLAUDE_TEMPLATE.md', 'references/rules-add.md', 'migrations/rules/0.3.2.md'], '`/mhk:rules add`'],
+    [codex, ['skills/mhk-rules/assets/AGENTS_TEMPLATE.md', 'skills/mhk-rules/references/add.md', 'skills/mhk-migrate/references/migrations/rules/0.3.2.md'], '`$mhk-rules add`'],
   ]) {
     for (const name of names) assert.ok(files.get(name).includes(`## Keeping rules current\n- When the user corrects`) && files.get(name).includes(command), name);
   }
-  // 0.3.2's new discovery is offered, never required, so upgrading costs only a migrate.
-  assert.match(claude.get('migrations/rules/0.3.2.md'), /## New discovery\nKind: rerun\nRerun: optional\n/);
+  // 0.3.2's new discovery is offered, never required, and now names the rescan.
+  assert.match(claude.get('migrations/rules/0.3.2.md'), /## New discovery\nKind: rerun\nRerun: optional\n[\s\S]*`\/mhk:rules rescan`/);
+  // 0.4.0 finds the old add command by the text both platforms' old line shares.
+  assert.match(claude.get('migrations/rules/0.4.0.md'), /## Add command in the reminder\nKind: edit\n[\s\S]*?`rules-add`[\s\S]*?`\/mhk:rules add`/);
+  assert.match(codex.get('skills/mhk-migrate/references/migrations/rules/0.4.0.md'), /`\$mhk-rules add`/);
 
-  // Each layer owns its own root block; the rules templates carry no memory pointer.
-  for (const [files, rootTemplate, memoryBlock, memoryTemplate] of [
-    [claude, 'templates/CLAUDE_TEMPLATE.md', 'templates/MEMORY_BLOCK.md', 'templates/MEMORY_TEMPLATE.md'],
-    [codex, 'skills/mhk-rules/assets/AGENTS_TEMPLATE.md', 'skills/mhk-memory/assets/MEMORY_BLOCK.md', 'skills/mhk-memory/assets/MEMORY_TEMPLATE.md'],
+  // The memory layer is retired: it ships only the note that removes its block.
+  for (const [files, rootTemplate, router, memoryNote] of [
+    [claude, 'templates/CLAUDE_TEMPLATE.md', 'commands/rules.md', 'migrations/memory/0.4.0.md'],
+    [codex, 'skills/mhk-rules/assets/AGENTS_TEMPLATE.md', 'skills/mhk-rules/SKILL.md', 'skills/mhk-migrate/references/migrations/memory/0.4.0.md'],
   ]) {
+    assert.deepEqual([...files.keys()].filter(name => /MEMORY|mhk-memory|commands\/memory/.test(name)), []);
     assert.match(files.get(rootTemplate), /<!-- mhk:rules:begin -->[\s\S]*<!-- mhk:rules:end -->/);
     assert.doesNotMatch(files.get(rootTemplate), /mhk:managed|\.mhk\/memory/);
-    assert.match(files.get(memoryBlock), /<!-- mhk:memory:begin -->[\s\S]*\.mhk\/memory\/MEMORY\.md[\s\S]*<!-- mhk:memory:end -->/);
-    // Both platforms regenerate the same shared index, so its header must match exactly.
-    assert.ok(files.get(memoryTemplate).includes('# Team memory\n\nFacts about this repository, one file each beside this index. Read the ones relevant to the task.\n'));
+    assert.doesNotMatch(files.get(router), /\| Memory \| `<!--|[Tt]eam memory/);
+    assert.match(files.get(memoryNote), /## Memory block retired\nKind: remove\n/);
   }
-  assert.match(claude.get('templates/MEMORY_BLOCK.md'), /@\.mhk\/memory\/MEMORY\.md /);
-  assert.doesNotMatch(codex.get('skills/mhk-memory/assets/MEMORY_BLOCK.md'), /@\.mhk/);
-  assert.match(codex.get('skills/mhk-memory/SKILL.md'), /^---\nname: mhk-memory\n/);
-  assert.match(codex.get('skills/mhk-memory/agents/openai.yaml'), /allow_implicit_invocation: false/);
-  assert.match(claude.get('commands/rules.md'), /<!-- mhk:memory:begin -->[^\n]*`\/mhk:memory`/);
-  assert.match(codex.get('skills/mhk-rules/SKILL.md'), /<!-- mhk:memory:begin -->[^\n]*`\$mhk-memory`/);
 
   const claudeRules = claude.get('templates/RULES_TEMPLATE.md');
   const codexRules = codex.get('skills/mhk-rules/assets/RULES_TEMPLATE.md');
@@ -141,7 +169,7 @@ test('packages retain host entry points and render only their own rule behavior'
   assert.doesNotMatch(codexRules, /Claude|CLAUDE\.md|\.claude\/rules/);
   assert.match(codexRules, /<!-- mhk:generated -->/);
 
-  const core = await readFile(path.join(repositoryRoot, 'core/rules/cartographer.md'), 'utf8');
+  const core = await read('core/rules/cartographer.md');
   assert.doesNotMatch(core, /Claude|Codex|root pointer|root instruction|<rules-dir>|Term map/);
   assert.match(core, /applies_to/);
   assert.match(core, /task:/);
@@ -164,13 +192,16 @@ test('both plugin manifests carry the root package version', async () => {
 test('broken and escaping package references are rejected', async () => {
   const packages = await assemblePlugins();
   for (const [platform, filename] of [
-    ['codex', 'skills/mhk-rules-add/SKILL.md'],
-    ['codex', 'skills/mhk-rules-add/agents/openai.yaml'],
+    ['codex', 'skills/mhk-rules/references/scan.md'],
+    ['codex', 'skills/mhk-rules/references/update.md'],
+    ['codex', 'skills/mhk-rules/references/add.md'],
     ['codex', 'skills/mhk-doctor/SKILL.md'],
     ['claude', 'references/codex-import.md'],
     ['claude', 'commands/migrate.md'],
     ['codex', 'skills/mhk-migrate/SKILL.md'],
-    ['claude', 'commands/rules-add.md'],
+    ['claude', 'references/rules-scan.md'],
+    ['claude', 'references/rules-update.md'],
+    ['claude', 'references/rules-add.md'],
     ['claude', 'commands/doctor.md'],
   ]) {
     const incomplete = new Map(packages.get(platform));
@@ -259,7 +290,7 @@ test('every layer migrations folder needs a destination on each platform', async
   for (const directory of ['core', 'adapters', 'package.json']) {
     await cp(path.join(repositoryRoot, directory), path.join(root, directory), { recursive: true });
   }
-  await mkdir(path.join(root, 'core/memory/migrations'), { recursive: true });
-  await writeFile(path.join(root, 'core/memory/migrations/0.3.0.md'), '# Memory\n\n## Item\nKind: edit\n');
-  await assert.rejects(assemblePlugins(root), /core\/memory\/migrations has no migration destination/);
+  await mkdir(path.join(root, 'core/testing/migrations'), { recursive: true });
+  await writeFile(path.join(root, 'core/testing/migrations/0.3.0.md'), '# Testing\n\n## Item\nKind: edit\n');
+  await assert.rejects(assemblePlugins(root), /core\/testing\/migrations has no migration destination/);
 });

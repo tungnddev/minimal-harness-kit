@@ -1,5 +1,5 @@
 interface:
   display_name: "mhk doctor"
-  short_description: "Read-only health check of mhk rules and team memory"
+  short_description: "Read-only health check of mhk rules"
 policy:
   allow_implicit_invocation: false

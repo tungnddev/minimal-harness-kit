@@ -6,35 +6,40 @@
 minimal-harness-kit/
 ├── core/                            # shared, editable source; one folder per layer
 │   ├── shared/
-│   │   ├── root-blocks.md.tmpl      # one marked block per layer in CLAUDE.md / AGENTS.md
+│   │   ├── root-blocks.md.tmpl      # the rules block in CLAUDE.md / AGENTS.md; the retired memory block
 │   │   ├── version-file.md.tmpl     # .mhk/version.json and the pending-note table
-│   │   └── version-check.md.tmpl    # the check every writing workflow runs first
+│   │   ├── version-check.md.tmpl    # the check every writing workflow runs first
+│   │   └── local-state.md.tmpl      # .mhk/local.json: this machine's marks
 │   ├── rules/
 │   │   ├── cartographer.md          # neutral discovery method + report contract
 │   │   ├── playbooks/               # backend, frontend, mobile
 │   │   ├── migrations/              # one note per release that changed what the layer writes
-│   │   ├── workflow.md.tmpl         # verification, rendering, complete-draft audit
-│   │   ├── add-workflow.md.tmpl     # one supplied rule: input, verify, review, add
+│   │   ├── workflow.md.tmpl         # discovery: verification, rendering, complete-draft audit
+│   │   ├── collect.md.tmpl          # what this developer said: window, sources, the six checks
+│   │   ├── update-workflow.md.tmpl  # the update: order of work, check, report, marks
+│   │   ├── one-rule.md.tmpl         # one new or changed rule: verify, place, write
+│   │   ├── decisions.md.tmpl        # decision records for rules that came from a choice
+│   │   ├── add-workflow.md.tmpl     # the add route
 │   │   └── templates/rules.md.tmpl  # rule, catalog, discipline examples
 │   ├── memory/
-│   │   └── store.md.tmpl            # shared .mhk/memory format and derived index
+│   │   └── migrations/              # the retired layer ships only the note that removes its block
 │   ├── migrate/
 │   │   └── workflow.md.tmpl         # apply pending notes to owned files, then move the version entry
 │   └── doctor/
 │       └── workflow.md.tmpl         # read-only checklist and report format for both doctors
 ├── adapters/
 │   ├── claude/
-│   │   ├── package/                # manifest, commands, agent wrapper, root/memory templates
-│   │   └── fragments/              # loading, signposts, permission behavior
+│   │   ├── package/                # manifest, commands, route references, agent wrapper, templates
+│   │   └── fragments/              # loading, signposts, permission behavior, conversation sources
 │   └── codex/
-│       ├── package/                # manifest, skills, scan wrapper, import, permissions, root/memory templates
-│       └── fragments/              # loading, index rows, permission behavior
+│       ├── package/                # manifest, skills, route references, import, permissions, templates
+│       └── fragments/              # loading, index rows, permission behavior, conversation sources
 ├── scripts/
 │   ├── build-plugins.mjs            # deterministic assembly and package validation
 │   └── build-plugins.test.mjs
 ├── plugins/                        # generated, committed, independently installable
-│   ├── claude/                     # .claude-plugin/, commands/, agents/, playbooks/rules/, migrations/rules/, templates/
-│   └── codex/                      # .codex-plugin/, skills/mhk-rules{,-add}/, skills/mhk-memory/, skills/mhk-migrate/, skills/mhk-doctor/
+│   ├── claude/                     # .claude-plugin/, commands/, references/, agents/, playbooks/rules/, migrations/{rules,memory}/, templates/
+│   └── codex/                      # .codex-plugin/, skills/mhk-rules/, skills/mhk-migrate/, skills/mhk-doctor/
 ├── .claude-plugin/marketplace.json  # catalog → ./plugins/claude
 ├── .agents/plugins/marketplace.json # catalog → ./plugins/codex
 └── cli/                            # consumer CLI placeholder
@@ -57,7 +62,15 @@ Variables, fragment mappings, and playbook and migration destinations are declar
 
 The two root templates remain separately authored because their layouts differ. Manifests, invocation metadata, import handling, native permissions, and scan execution also belong to adapters.
 
-`core/rules/add-workflow.md.tmpl` supplies the compact input/verify/review/add flow to both `/mhk:rules-add` and `$mhk-rules-add`; it does not invoke discovery or alter native settings. `core/shared/root-blocks.md.tmpl` gives every rules and memory workflow the same block-ownership rules for `CLAUDE.md` and `AGENTS.md`. `core/memory/store.md.tmpl` defines the shared `.mhk/memory/` format and derived index, so both plugins write identical stores. `core/doctor/workflow.md.tmpl` gives `/mhk:doctor` and `$mhk-doctor` one read-only checklist and report format, checked against the same block and store contracts; each adapter adds only its routing, loading, and native-memory specifics. `core/migrate/workflow.md.tmpl` gives `/mhk:migrate` and `$mhk-migrate` one flow that applies pending notes to owned text without a scan; `core/shared/version-file.md.tmpl` and `version-check.md.tmpl` give every writer the same version contract. Import references are loaded only when the user chooses to import: Codex imports Claude guidance, and Claude imports Codex guidance. Each preserves source files and translates retrieval and permission intent for its own host.
+**The rules command is a router.** `/mhk:rules` (`commands/rules.md`) and `$mhk-rules` (`skills/mhk-rules/SKILL.md`) hold the shared contract, the inventory and the route table, and each route reads exactly one reference, so a route loads only its own steps:
+
+| Route | Claude | Codex | Built from |
+| --- | --- | --- | --- |
+| setup, rescan | `references/rules-scan.md` | `references/scan.md` | the discovery steps, `rules_workflow`, `rules_collect` |
+| update, scoped update | `references/rules-update.md` | `references/update.md` | `rules_update_workflow`, `rules_collect`, `rules_one_rule` |
+| add | `references/rules-add.md` | `references/add.md` | `rules_add_workflow` (→ `rules_one_rule`, `rules_decisions`, `rules_reminder`) |
+
+`core/rules/one-rule.md.tmpl` is the one path for every new or changed rule, from `add` or from the update; setup drafts the whole layer, so its history candidates go through `rules_workflow` instead. `core/rules/decisions.md.tmpl` is included only by `collect` and `add-workflow`, so it reaches the three route references once each and nothing else; removing the feature is one file and two include lines. `core/shared/root-blocks.md.tmpl` gives every workflow the same block-ownership rules for `CLAUDE.md` and `AGENTS.md`, and `core/shared/local-state.md.tmpl` the `.mhk/local.json` contract. `core/doctor/workflow.md.tmpl` gives `/mhk:doctor` and `$mhk-doctor` one read-only checklist and report format, checked against the same block, version and run-state contracts; each adapter adds only its routing and loading specifics. `core/migrate/workflow.md.tmpl` gives `/mhk:migrate` and `$mhk-migrate` one flow that applies pending notes to owned text without a scan; `core/shared/version-file.md.tmpl` and `version-check.md.tmpl` give every writer the same version contract. Import references are loaded only when the user chooses to import: Codex imports Claude guidance, and Claude imports Codex guidance. Each preserves source files and translates retrieval and permission intent for its own host.
 
 ## Discovery and rendering
 
@@ -74,15 +87,15 @@ The common workflow selects supported findings, drafts concise guidance, and che
 | Task audit | Root + all matching/unscoped rule documents; inspect overlap | Selected instruction files + documents selected from task/index rows |
 | Native restrictions | Separately reviewed tool-specific deny proposals | Separately evaluated and validated native configuration |
 
-Both plugins implement the memory layer with a shared store and platform-specific loading, capture, and maintenance inputs. Each adapter ships its exact root block as `MEMORY_BLOCK.md`. Claude's imports the index with `@.mhk/memory/MEMORY.md`, so the index loads into every session, and its capture offer copies a saved native project/reference memory, or writes a fact in the same format if none was saved. Codex's points to the index, and its capture offer writes a new fact from the user's correction. The store itself is shared. Memory maintenance regenerates its index from fact metadata; it does not synchronize native personal stores. The full workflow and capture boundaries are documented in [RULES_AND_MEMORY.md](RULES_AND_MEMORY.md).
+The memory layer was retired in 0.4.0. It stays a versioned layer only to ship `core/memory/migrations/0.4.0.md.tmpl`, which removes its root block; the version check and doctor report a leftover block as that pending note. Each platform's conversation sources for the update are an adapter fragment (`collect-sources.md`). The full lifecycle is documented in [RULES.md](RULES.md).
 
 Plugin assembly happens in this repository. Discovery, review, and harness generation happen later in a consumer repository when the user invokes a command or skill. This build does not synchronize a consumer's Claude and Codex harnesses; their current ownership and migration boundaries remain in their workflows.
 
 ## Doctor
 
-Both platforms use `core/doctor/workflow.md.tmpl` to inspect setup health without writes or discovery. The shared checks cover owned blocks and topics, routing, scope and pointer existence, named scripts, memory metadata and index consistency, sensitive-content patterns, and Git sharing. Pointer targets are checked for existence rather than opened for content verification; commands are never executed.
+Both platforms use `core/doctor/workflow.md.tmpl` to inspect setup health without writes or discovery. The shared checks cover the rules block and owned topics (including conflict markers), routing, scope and pointer existence, named scripts, a leftover `.mhk/memory/`, and Git sharing, including a tracked `.mhk/local.json`. Pointer targets are checked for existence rather than opened for content verification; commands are never executed.
 
-The report orders Rules, Memory, Sharing, then the other platform when detected. It distinguishes errors, warnings, and information, and routes repairs to the owning workflow or a manual action. Optional missing layers and rule age are informational. Adapters add platform-specific loading and configuration checks: Claude can report unshared native fact slugs, while Codex checks overrides and never reads personal memory. Neither doctor validates native enforcement or the truth of guidance.
+The report orders Version, Rules, Sharing, then the other platform when detected. It distinguishes errors, warnings, and information, and routes repairs to the owning workflow or a manual action. A missing layer and rule age are informational; the age of the last update is never reported. Adapters add platform-specific loading and configuration checks: Claude checks signposts and settings, while Codex checks overrides and never reads personal memory. Neither doctor validates native enforcement or the truth of guidance.
 
 ## Maintainer workflow
 

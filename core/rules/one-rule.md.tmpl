@@ -1,0 +1,16 @@
+### One rule in
+
+Every new or changed rule goes through these steps, whether the developer just stated it or it came from a conversation or the check.
+
+- Read the rules block and the topics it could belong to, and the other platform's rules read-only. If it already exists, point to it and change nothing. A narrower or older rule gets an edit; a contradiction is shown with both lines.
+- Verify the paths, APIs and commands it names with targeted reads.
+- A rule the developer states now is their policy: when the code differs, record it with that authority and show the conflict; never reject it because the code doesn't follow it yet. A rule from an older conversation is a proposal until the review approves it.
+- Omit generic advice. Keep the developer's meaning and scope in a short instruction, with its reason when an agent would otherwise undo it.
+- Place it in an owned topic whose `paths:` fit, the rules block for a cross-cutting rule, or a new focused topic. A rule about which shared code to use is a row, or an edited row, in that area's catalog. Insert it in the section it belongs to, and keep other wording and order unchanged.
+- Topic files under `{{rules_dir}}/` start with `paths:` and end with `<!-- mhk:generated -->`. Never overwrite an unmarked file.
+
+{{> rule_discovery }}
+
+A rule that forbids reading or editing certain files is a hard-constraint finding. {{> permission_proposals }}
+
+Show the exact diff and a brief verification result or limitation; the stated text doesn't approve wording or placement. Before writing, re-read the affected sources and destinations; if they changed, revise and ask again. After writing, read back against the approved content: markers, `paths:`, the trailer, links, and human text.

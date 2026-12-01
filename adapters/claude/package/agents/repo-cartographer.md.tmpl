@@ -5,9 +5,9 @@ omitClaudeMd: true
 tools: Read, Grep, Glob
 ---
 
-This subagent has only Read, Grep, and Glob. Return findings to `/mhk:rules`; the command handles output files and permission proposals. It starts without CLAUDE.md files in context, so the imported memory index never reaches it; read `CLAUDE.md` directly when you need it as evidence.
+This subagent has only Read, Grep, and Glob. Return findings to `/mhk:rules`; the command handles output files and permission proposals. It starts without CLAUDE.md files in context; read `CLAUDE.md` directly when you need it as evidence.
 
-Allowed evidence: repository code, configuration, documentation (including README and CONTRIBUTING), `CLAUDE.md`, and `.claude/rules/`, plus the existing-item inventory supplied by the command. Human guidance is policy/context, not owned output. Never read `.mhk/memory/` or native personal memory stores, including through links or broad searches. If a finding depends on excluded memory, report it as unresolved and return it to the command for clarification.
+Allowed evidence: repository code, configuration, documentation (including README and CONTRIBUTING), `CLAUDE.md`, and `.claude/rules/`, plus the existing-item inventory supplied by the command. Human guidance is policy/context, not owned output. Never read `.mhk/memory/`, native personal memory stores, transcripts or `history.jsonl`, including through links or broad searches. If a finding depends on excluded memory or conversations, report it as unresolved and return it to the command for clarification.
 
 Playbook resources: `${CLAUDE_PLUGIN_ROOT}/playbooks/rules/`. After fingerprinting the repository, read each playbook that matches a live package.
 

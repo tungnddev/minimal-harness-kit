@@ -1,54 +1,46 @@
 ---
-description: Generate or update Claude project rules from a focused repository scan or verified Codex MHK guidance. Review content and native restrictions before writing.
-argument-hint: "[path]"
+description: Set up project rules, or update them from your conversations and the code changes since your last run. `add <rule>` records one rule; `rescan` rescans the whole repo.
+argument-hint: "[update (default) | add <rule> | rescan]"
 disable-model-invocation: true
 ---
 
-`/mhk:rules` owns the **derived layer** — selected guidance supported by code and current project policy: the CLAUDE.md rules block, the scoped `.claude/rules/*.md` files, the exemplar pointers, and the `permissions.deny` hard constraints. It is **idempotent**: run it on a fresh repo and it proposes the whole layer; run it again and it proposes evidence-backed corrections or concrete audit improvements; an unchanged, already-audited harness produces no diff. There is no separate create-vs-update command and nothing to initialize first.
+`/mhk:rules` owns the rules layer: the CLAUDE.md rules block, the scoped `.claude/rules/*.md` files, the exemplar pointers and the `permissions.deny` additions. It sets the layer up, keeps it current, rescans it and adds single rules. Operate on one repository: the current one, or a path in `$ARGUMENTS`. A path inside a repository still targets its single harness; there is no monorepo fan-out.
 
-Operate on the target path in `$ARGUMENTS`, or the current repository when none is given. Start with a shallow inventory of Claude guidance and whether root `AGENTS.md` or `.mhk/rules/` contains MHK output, then run the version check below. Choose the source before scanning code:
+## Inventory, then the route
 
-| Situation | Behavior |
-| --- | --- |
-| Owned Claude guidance exists | Recheck and update it; do not automatically import Codex changes. |
-| Only Codex MHK guidance exists | Ask once: **Import and verify Codex rules (recommended)** or **Fresh scan**. Wait for the choice. |
-| Neither platform has owned guidance | Fresh scan, retaining human guidance as policy/context. |
+Read `CLAUDE.md`, `.claude/rules/`, `.claude/settings.json` and `.mhk/local.json`, and check whether root `AGENTS.md` or `.mhk/rules/` holds Codex mhk rules. Validate the rules-block markers, stop on merge-conflict markers in an owned file, and run the version check below. Then pick the route:
 
-When `$ARGUMENTS` already makes the choice, such as importing Codex rules again or a fresh scan, follow it without asking. To import, read `${CLAUDE_PLUGIN_ROOT}/references/codex-import.md`; if there is no Codex MHK output, report that. A choice is not approval to write. For fresh scans and ordinary reruns, invoke `repo-cartographer` read-only with the inventory and permitted sources below. An import follows its source inventory and targeted verification instead of a full discovery scan. Keep `AGENTS.md`, overrides, `.codex/`, and `.mhk/` unchanged, except this platform's entry in `.mhk/version.json`.
+| Request | Route | Read |
+| --- | --- | --- |
+| Nothing or `update`, and this platform has no owned rules | setup | `${CLAUDE_PLUGIN_ROOT}/references/rules-scan.md` |
+| Nothing or `update`, and owned rules exist | update | `${CLAUDE_PLUGIN_ROOT}/references/rules-update.md` |
+| `rescan` | rescan | `${CLAUDE_PLUGIN_ROOT}/references/rules-scan.md` |
+| `add <rule>` | add | `${CLAUDE_PLUGIN_ROOT}/references/rules-add.md` |
+| Other text, clear | The matching route: a rule to record → add; rules, topics or paths to check → an update limited to them; importing Codex rules → setup's import; a path → the target | That route's reference |
+| Other text, unclear | Repeat the request back and ask which route it means: update, add, rescan, or a check of named rules. Ask again until it's clear; never guess | — |
 
-This command always operates on exactly one repo — a single service, app, or library. There is no monorepo fan-out; one repo gets one CLAUDE.md.
+Rescan runs only on the word or a confirmed question. Read only the chosen route's reference. Name the route in the report's first line, such as `**mhk rules** · add · 1 rule`.
+
+## Every route
+
+- **Never writes** Codex files (`AGENTS.md`, overrides, `.mhk/rules/`, `.codex/`), native memory, the testing skill, files outside the repository, or human text: anything outside the rules block and marked topics. The exceptions are appended `permissions.deny` entries, and in the decision folder, new records and the status of a record that a new one replaces. In `.mhk/`, it writes only this platform's entries in `version.json` and `local.json`, and deletes a leftover `memory/` only after approval.
+- **Never commits.** Never runs builds, tests or installs. Only setup and rescan run discovery (`repo-cartographer`).
+- Every write waits for approval of its exact diff; settings changes get their own approval.
 
 ## What mhk owns vs what it must never touch
 
-mhk manages **only what it can prove it created** — everything else is the user's and is preserved untouched. Ownership is signalled **in-band** (it travels with the file). The only side file is `.mhk/version.json`, which records versions, never ownership or decisions.
+mhk manages **only what it can prove it created**; everything else is the user's and is preserved untouched. Ownership is signalled **in-band**, so it travels with the file. The side files are `.mhk/version.json`, which records versions, and the gitignored `.mhk/local.json`, which records this machine's marks.
 
 {{> root_blocks }}
 
-- **CLAUDE.md** — this command owns only the rules block. Never read human content or other mhk blocks as state to regenerate, and never modify them. If CLAUDE.md has no rules block, add one *alongside* the existing content (don't merge into it, don't overwrite the file).
+- **CLAUDE.md** — this command owns only the rules block. Never read human content as state to regenerate, and never modify it. If CLAUDE.md has no rules block, add one *alongside* the existing content (don't merge into it, don't overwrite the file).
 - **Scoped `.claude/rules/*.md`** — a file mhk generates carries a trailing `<!-- mhk:generated -->` provenance marker (see `${CLAUDE_PLUGIN_ROOT}/templates/RULES_TEMPLATE.md`). Only propose changes to files that carry it. A rules file *without* the marker was hand-written: leave it alone, never overwrite or delete it.
-- **`permissions.deny`** — only ever *append* entries; never remove one you didn't add, and never touch any other key in `.claude/settings.json`.
+- **`permissions.deny`** — only ever *append* entries; never remove one you didn't add, and never touch any other key in `.claude/settings.json`. Keep settings proposals separate from guidance, and create `.claude/settings.json` only for approved additions. After applying, verify the JSON parses and other settings are preserved.
 
 {{> version_file }}
+
+{{> local_state }}
 
 ## Version check
 
 This command writes the **rules** layer. {{> version_check }}
-
-## Inventory before scanning
-
-Read `CLAUDE.md`, `.claude/rules/`, and `.claude/settings.json` within the target repository. Validate rules-block marker pairs before using them; duplicate, malformed, or ambiguous blocks are an affected-file conflict. Build a numbered inventory of every managed command, rule, Unconfirmed entry, signpost, catalog row, exemplar, anti-exemplar, divergence-resolution comment, and existing deny restriction. Retain source file/item identity, filenames, ordering, scope, evidence, and human resolutions. Include marked rule files without signposts and signposts with missing targets. Memory is a separate layer. Memory content loaded into this session through the memory block is context, never evidence. Read unowned guidance as policy/context and label it unowned; never adopt it as generated state.
-
-For discovery, pass this inventory explicitly to `repo-cartographer`, along with the target repository and allowed evidence: repository code, configuration, documentation, `CLAUDE.md`, and `.claude/rules/`. Exclude generated Codex guidance from fresh discovery; read human instructions as policy/context. Explicitly exclude `.mhk/memory/` and native personal memory stores, including linked reads and broad searches. If no owned Claude guidance exists, pass an empty owned inventory plus any human policy context. For an import, use the reference's import inventory alongside this destination inventory.
-
-On reruns, require a `source` and `disposition` (`verified`, `correction`, `obsolete`, or `unresolved`) for every existing inventory item, with current evidence; additional discoveries are `new`. Check relevant sources without a usage census; retain explicit policy independently of adoption. Reconcile every inventory number before drafting: absence from a fresh scan is not evidence of obsolescence. Preserve verified content by default; the shared audit below may propose justified consolidation with item-to-destination accounting and approval. Preserve settled human decisions. If evidence is unavailable, report the item as unresolved rather than silently dropping it.
-
-## Output particulars
-
-- Use `${CLAUDE_PLUGIN_ROOT}/templates/CLAUDE_TEMPLATE.md` for the root block and `${CLAUDE_PLUGIN_ROOT}/templates/RULES_TEMPLATE.md` for detailed documents. Templates illustrate shape, not facts; include only useful sections. Keep `paths:` first and the exact `<!-- mhk:generated -->` trailer on owned topic files.
-- Never write memory content or memory pointers: the memory block and `.mhk/memory/` belong to `/mhk:memory`; never inspect, write, or reorder the store during this workflow or its audit. If `CLAUDE.md` has no memory block, end the report with one line: team memory isn't set up — run `/mhk:memory`.
-- When competing exemplar shapes require a project-intent decision, show representative paths and resolve that ambiguity with the user. Preserve a short in-band resolution beside the relevant exemplar or anti-exemplar, in the root or topic document that owns it. Never choose by a version-name suffix or re-ask a settled decision without materially changed evidence.
-- Keep settings proposals separate from guidance. Create `.claude/settings.json` only for approved `permissions.deny` additions. After applying, verify JSON parses and existing settings and unowned content are preserved. Never commit generated output.
-
-{{> rules_workflow }}
-
-Label the final diffs by file/type (`CLAUDE.md`, rules, settings). This command runs only on explicit invocation. The owned files and this platform's entry in `.mhk/version.json` are the whole state; no audit log or cache is written into the target repository.

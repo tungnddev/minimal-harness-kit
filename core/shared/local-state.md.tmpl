@@ -1,0 +1,15 @@
+### Run state: `.mhk/local.json`
+
+`.mhk/local.json` holds this machine's marks for {{rules_command}}. It is gitignored: conversations and checks are per developer and per machine.
+
+```json
+{ "rules": { "{{platform_key}}": { "collected_at": "2026-11-27T10:40:00+07:00", "checked_commit": "<full sha>" } } }
+```
+
+- Read and write only `rules.{{platform_key}}`; keep everything else in the file.
+- `collected_at`: the end of the last collect window. A "skip history" answer sets it too.
+- `checked_commit`: HEAD when the rules were last checked against everything since the previous baseline. Setup and rescan check everything, so they set it.
+- `decisions`: `"off"` when this developer declined decision records. Absent otherwise.
+- No baseline: no entry for this platform, or a `checked_commit` that isn't in this clone.
+- Only setup, the update and rescan write it, after the review ends, even when every item was rejected. An abandoned run, `add` and a scoped update leave it unchanged.
+- The first write shows the new file in the diff, plus a `.mhk/local.json` line in `.gitignore` unless `git check-ignore` already ignores it. Later runs save the marks with the review's approval, and the report's last line says what was saved.

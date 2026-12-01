@@ -1,0 +1,41 @@
+# Route: setup and rescan
+
+Read this for setup, when Claude has no owned rules, and for `rescan`.
+
+## Source
+
+| Situation | Behavior |
+| --- | --- |
+| Owned Claude guidance exists (rescan) | Recheck and update it; do not automatically import Codex changes. |
+| Only Codex MHK guidance exists | Ask once: **Import and verify Codex rules (recommended)** or **Fresh scan**. Wait for the choice. |
+| Neither platform has owned guidance | Fresh scan, retaining human guidance as policy/context. |
+
+When `$ARGUMENTS` already makes the choice, such as importing Codex rules again or a fresh scan, follow it without asking. To import, read `${CLAUDE_PLUGIN_ROOT}/references/codex-import.md`; if there is no Codex MHK output, report that. A choice is not approval to write. For fresh scans and rescans, invoke `repo-cartographer` read-only with the inventory and permitted sources below. An import follows its source inventory and targeted verification instead of a full discovery scan.
+
+## Inventory before scanning
+
+Build a numbered inventory of every managed command, rule, Unconfirmed entry, signpost, catalog row, exemplar, anti-exemplar, divergence-resolution comment, and existing deny restriction. Retain source file/item identity, filenames, ordering, scope, evidence, and human resolutions. Include marked rule files without signposts and signposts with missing targets. Read unowned guidance as policy/context and label it unowned; never adopt it as generated state.
+
+For discovery, pass this inventory explicitly to `repo-cartographer`, along with the target repository and allowed evidence: repository code, configuration, documentation, `CLAUDE.md`, and `.claude/rules/`. Exclude generated Codex guidance from fresh discovery; read human instructions as policy/context. Explicitly exclude `.mhk/memory/`, native personal memory stores, transcripts and `history.jsonl`, including linked reads and broad searches: conversations are read only by collect, in this session. If no owned Claude guidance exists, pass an empty owned inventory plus any human policy context. For an import, use the reference's import inventory alongside this destination inventory.
+
+On a rescan, require a `source` and `disposition` (`verified`, `correction`, `obsolete`, or `unresolved`) for every existing inventory item, with current evidence; additional discoveries are `new`. Check relevant sources without a usage census; retain explicit policy independently of adoption. Reconcile every inventory number before drafting: absence from a fresh scan is not evidence of obsolescence. Preserve verified content by default; the shared audit below may propose justified consolidation with item-to-destination accounting and approval. Preserve settled human decisions. If evidence is unavailable, report the item as unresolved rather than silently dropping it.
+
+## Output particulars
+
+- Use `${CLAUDE_PLUGIN_ROOT}/templates/CLAUDE_TEMPLATE.md` for the root block and `${CLAUDE_PLUGIN_ROOT}/templates/RULES_TEMPLATE.md` for detailed documents. Templates illustrate shape, not facts; include only useful sections. Keep `paths:` first and the exact `<!-- mhk:generated -->` trailer on owned topic files.
+- When competing exemplar shapes require a project-intent decision, show representative paths and resolve that ambiguity with the user. Preserve a short in-band resolution beside the relevant exemplar or anti-exemplar, in the root or topic document that owns it. Never choose by a version-name suffix or re-ask a settled decision without materially changed evidence.
+
+{{> rules_workflow }}
+
+## History
+
+Collect runs in this session after discovery or the import. Candidates that pass join the draft as developer-stated policy with their source dates, and go through the steps above, not the one-rule steps.
+
+{{> rules_collect }}
+
+## Finish
+
+Label the final diffs by file/type (`CLAUDE.md`, rules, settings, decision records, `.mhk/local.json`). After the review, write, read back, and save both marks. The report's first line is `**mhk rules** · setup` (or `rescan`), then what was scanned and read, such as `repository scanned · 14 days of your conversations (41 prompts)`. Setup's report ends with these two lines, once:
+
+> Next runs: {{rules_command}} (update) reads only what's new since today and checks the rules it touches.
+> {{rules_add_command}} `<rule>` records one rule · {{rules_rescan_command}} scans the whole repo again (slow)

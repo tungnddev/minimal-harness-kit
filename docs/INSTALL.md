@@ -5,12 +5,12 @@
 | Layer | Claude Code output | Codex output |
 | --- | --- | --- |
 | Rules | Rules block in `CLAUDE.md`; `.claude/rules/*.md` | Rules block in `AGENTS.md`; `.mhk/rules/*.md` |
-| Memory setup | Memory block in `CLAUDE.md` | Memory block in `AGENTS.md` |
-| Shared memory | `.mhk/memory/<slug>.md` and `.mhk/memory/MEMORY.md` | The same store |
 | Optional native restrictions | Append-only `permissions.deny` proposals in `.claude/settings.json` | Separately validated proposals in `.codex/config.toml` |
-| Version | `claude` entry in `.mhk/version.json` | `codex` entry in the same file |
+| Decision records, when the repository keeps them | `docs/decisions/` (or the repository's existing `docs/adr/`, `doc/adr/`) | The same folder |
+| Version (committed) | `claude` entry in `.mhk/version.json` | `codex` entry in the same file |
+| This machine's last run (gitignored) | `rules.claude` in `.mhk/local.json` | `rules.codex` in the same file |
 
-The only `mhk` bookkeeping file is `.mhk/version.json`, which holds one version per platform and nothing else. Root blocks and generated-rule markers identify managed guidance; the memory workflow owns the dedicated memory store. Human content outside managed blocks and unmarked rule files is preserved. See [DESIGN.md](DESIGN.md).
+`mhk` keeps two bookkeeping files. The committed `.mhk/version.json` holds one version per platform and nothing else. The gitignored `.mhk/local.json` holds this machine's marks: when you last ran the update and the commit the rules were last checked at; the first run adds it to `.gitignore`. Root blocks and generated-rule markers identify managed guidance. Human content outside managed blocks and unmarked rule files is preserved. See [DESIGN.md](DESIGN.md).
 
 ## Claude Code
 
@@ -42,9 +42,9 @@ Add to the target repo's `.claude/settings.json`. This commits only a small poin
 
 ## Codex
 
-Codex supports the same five workflows as Claude Code. Its rules and shared memory are retrieved through instructions in `AGENTS.md`: Codex does not natively load `.mhk/rules/` by `paths:` or import the shared memory index. The plugin supplies the routing instructions for both.
+Codex supports the same workflows as Claude Code. Its rules are retrieved through instructions in `AGENTS.md`: Codex does not natively load `.mhk/rules/` by `paths:`. The plugin supplies the routing instructions.
 
-The Codex pack is an independent plugin (`plugins/codex/`) with five explicitly invoked skills: `mhk-rules`, `mhk-rules-add`, `mhk-memory`, `mhk-migrate`, and `mhk-doctor`. It has its own catalog, `.agents/plugins/marketplace.json`, separate from the Claude catalog `.claude-plugin/marketplace.json`.
+The Codex pack is an independent plugin (`plugins/codex/`) with three explicitly invoked skills: `mhk-rules`, `mhk-migrate`, and `mhk-doctor`. It has its own catalog, `.agents/plugins/marketplace.json`, separate from the Claude catalog `.claude-plugin/marketplace.json`.
 
 ### Per user
 
@@ -68,17 +68,16 @@ Inside any target repository:
 ```sh
 codex
 > $mhk-rules
-> $mhk-memory
 > $mhk-doctor
 ```
 
-`mhk-rules` never runs implicitly. When an mhk Claude harness exists and no Codex output does, it asks first: **Import and verify** (recommended) or **Fresh scan**; say which in the invocation to skip the question. It inspects current code, then presents the complete rule diff, and any native-permission diff separately, before writing anything. It never commits.
+`mhk-rules` never runs implicitly. On a repository without Codex rules it sets them up; when an mhk Claude harness exists and no Codex output does, it asks first: **Import and verify** (recommended) or **Fresh scan**; say which in the invocation to skip the question. Afterwards, a plain `$mhk-rules` is an update: it reads your Codex sessions since your last run and checks the rules that the committed changes since then could affect. `$mhk-rules rescan` runs the full discovery again. Each run presents the complete rule diff, and any native-permission diff separately, before writing anything. It never commits.
 
 For the reverse direction in Claude, `/mhk:rules` offers **Import and verify** when only Codex MHK output is present: it verifies `AGENTS.md` and `.mhk/rules/` and imports them into Claude guidance without modifying Codex files. Existing Claude output means an ordinary Claude rerun, unless you ask to import again.
 
-To add one rule in Codex, use `$mhk-rules-add <rule text>` with an optional topic/path. It checks relevant sources and existing guidance, proposes the exact change and any index row, then waits for approval. An existing duplicate produces no change. It leaves native settings, memory, and Claude files untouched. `/mhk:rules-add` provides the same fast path in Claude.
+To add one rule in Codex, use `$mhk-rules add <rule text>` with an optional topic/path. It checks relevant sources and existing guidance, proposes the exact change and any index row, then waits for approval. An existing duplicate produces no change. A rule that forbids reading or editing files also gets a native restriction proposal, approved separately. It leaves Claude files untouched. `/mhk:rules add` provides the same route in Claude. See [RULES.md](RULES.md) for the update, decision records, import and migration behavior.
 
-To set up team memory, invoke `$mhk-memory`. It adds a memory block to `AGENTS.md` and creates the `.mhk/memory/` index. From then on, when you correct or explain a project fact the team needs, Codex asks at the end of the task whether to save it. It never reads Codex's own memories, so it works whether or not that feature is on. `/mhk:memory` sets up the Claude memory block and can also sweep native Claude project memories. Run setup once per platform; both plugins reuse the same store without resetting existing facts. Either memory command can be run before rules. See [RULES_AND_MEMORY.md](RULES_AND_MEMORY.md) for capture, maintenance, import, and migration behavior.
+**How often.** Each developer runs a plain update on their own machine about once a week, and at least every three weeks: Claude deletes transcripts after 30 days by default (`cleanupPeriodDays`), and the update reads only what is still there. The first update on a machine asks how far back to read (14 days by default) and checks every rule once.
 
 Placing the skill in a repository's `.agents/skills/` is fine for iterating on the skill itself, but it is not the supported install and does not validate the plugin.
 
@@ -86,14 +85,14 @@ Placing the skill in a repository's `.agents/skills/` is fine for iterating on t
 
 - A `<!-- mhk:rules:begin -->` … `<!-- mhk:rules:end -->` rules block in root `AGENTS.md` (roughly 80 lines is a warning threshold, not a required size), containing an index of detailed documents.
 - `.mhk/rules/*.md` documents. Their `paths:` frontmatter is mhk metadata. Codex opens a document because the index tells it to (model-directed retrieval), not through automatic glob loading.
-- With `$mhk-memory`, a separate memory block in `AGENTS.md` and the shared `.mhk/memory/` index and fact files.
+- When a rule comes from choosing between options, a decision record in the repository's decision folder, with the rule pointing to it.
 - Optionally, an mhk-owned permission profile in `.codex/config.toml`. This is proposed only when its behavior has been validated against disposable fixtures. Project config requires a trusted project and may need a new session to take effect.
 
 Permission caveats: legacy `sandbox_mode` and newer `default_permissions` profiles do not compose, and a native filesystem `deny` blocks both reads and writes. Scattered generated-file edit restrictions (e.g. `**/*.g.dart`) can therefore remain reported gaps instead of becoming a broad deny that would also break code generators. See the [official permissions reference](https://learn.chatgpt.com/docs/permissions).
 
-`$mhk-rules` never modifies `CLAUDE.md`, `.claude/`, or `.mhk/memory/`. `$mhk-memory` writes only the memory block in `AGENTS.md` and `.mhk/memory/`. `$mhk-doctor` writes nothing: it checks setup, routing, stale references, memory consistency, and Git sharing, then reports which skill or manual action comes next. It does not run tests, verify the truth of guidance, or evaluate native enforcement. Optional layers that are not set up are informational, not errors. `/mhk:doctor` provides the same health check for Claude.
+`$mhk-rules` never modifies `CLAUDE.md` or `.claude/`. `$mhk-doctor` writes nothing: it checks setup, routing, stale references, and Git sharing, then reports which skill or manual action comes next. It does not run tests, verify the truth of guidance, or evaluate native enforcement. A layer that is not set up is informational, not an error. `/mhk:doctor` provides the same health check for Claude.
 
-A selected root `AGENTS.override.md` prevents the root `AGENTS.md` blocks from loading. Both Codex setup workflows report this conflict without deleting the override.
+A selected root `AGENTS.override.md` prevents the root `AGENTS.md` rules block from loading. `$mhk-rules` reports this conflict without deleting the override.
 
 ## Updating
 
@@ -108,6 +107,8 @@ Each release raises the plugin version ([changelog](../CHANGELOG.md)). Claude Co
 | Bring each repository's mhk files up to it | `/mhk:migrate` | `$mhk-migrate` |
 
 After an update, run the migrate workflow once in each repository that has mhk files, on each platform it uses. It applies the migration notes released since the version in `.mhk/version.json`, shows the diff, and writes after approval; it never scans the code. Until it runs, the other writing workflows stop and point to it when a note is pending for their layer. `/mhk:doctor` and `$mhk-doctor` show whether a migration is pending.
+
+From 0.4.0, migrate is committed once per repository by whoever runs it, and then each developer runs a plain `/mhk:rules` (`$mhk-rules`) on their own machine: that first update asks how far back to read their conversations and checks every rule once.
 
 ## CLI (placeholder)
 

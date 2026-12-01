@@ -1,0 +1,51 @@
+## Update the rules
+
+An update checks the rules against what changed since this platform's last check, then collects what this developer said since their last run. A scoped update checks only the rules, topics or paths the request names against the current code, collects only when the request asks, and leaves `.mhk/local.json` unchanged.
+
+### Order of work
+
+1. Read this platform's marks in `.mhk/local.json`. With no baseline, ask the collect window and check every rule once against the current code.
+2. Check the existing rules and draft their edits.
+3. Collect.
+4. Put each candidate, port and edit through the one-rule steps, with the decision record of any that qualifies. Compare them with the rules as they'll look after step 2's edits.
+5. Report, review, write and read back.
+6. Save the marks.
+
+### Check
+
+The changes are the tree diff from `checked_commit` to HEAD, so they include teammates' merged work. Uncommitted work is out of scope.
+
+Check the rules that your conversations or the code changes since the last check could affect, against the current code. Read as much of the changes as the check needs, never more than one check of every rule against the current code. In the report, name what you didn't review.
+
+| Finding | Output |
+| --- | --- |
+| Code that breaks a rule | A report only. The rule stays; the team decides whether to fix the code or change the rule. |
+| Two rules that contradict each other, such as after a merge | Both lines, with the commit and date of each. Pick neither. |
+| A conversation that changes a rule | A policy change, showing the commit and date that last changed the rule (`git log -L`). Never a quiet edit. |
+| A rule only on the other platform | A port, checked like a new rule. Once both platforms have it, propose nothing back. |
+
+Everything else (a rule holds, is outdated, points at something gone, duplicates another, or is unclear) becomes an edit or a question through the one-rule steps.
+
+### Report
+
+The first line names the route, the window and the counts, such as `**mhk rules** · update · since 2026-11-20, your last run on this machine · 14 prompts · 27 changed files · 9 rules checked`, or `first run on this machine · 14 days of your conversations · every rule checked (86)`. Then these sections, omitting empty ones:
+
+1. What was read: counts, and what wasn't reviewed.
+2. New rules, each with its placement, reason and source: date and kind, never the raw text.
+3. Ports from the other platform.
+4. Rule updates and merges.
+5. Decision records.
+6. Native restrictions: each with its rule and its limits, approved separately.
+7. Contradictions and policy changes.
+8. Code that breaks a rule.
+9. Questions.
+10. "For the testing skill", and personal preferences.
+11. Not recorded, each with a one-line reason.
+12. {{rules_rescan_command}}, only with a reason: a migration note asked for new discovery; folders or manifests appeared that no rule's `paths:` cover (name them); or a change too large to review line by line.
+13. The marks saved.
+
+With nothing new: "Nothing new since 2026-11-20: 0 prompts, 0 changed files." Then save the marks.
+
+### Review, write, save
+
+Show the complete diff per file, grouped by destination, with approval per item and per file. Write only what was approved, through the one-rule re-read and read-back. Then save the marks: `collected_at` when collect ran, and `checked_commit` when the check covered everything since the baseline. A scoped update saves nothing. Never commit.

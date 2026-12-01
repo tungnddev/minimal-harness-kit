@@ -22,7 +22,7 @@ Go/Gin microservice owning auth, users, and billing.
 - Database migrations: applied files are immutable; see .claude/rules/migrations.md for the workflow.
 
 ## Keeping rules current
-- When the user corrects how code should be written here, and a new agent would make the same mistake, offer once after the task to record it: quote the rule and suggest running `/mhk:rules-add` with it. Never add it yourself; if the user declines, don't ask again.
+- When the user corrects how code should be written here, and a new agent would make the same mistake, offer once after the task to record it: quote the rule and suggest running `/mhk:rules add` with it. Never add it yourself; if the user declines, don't ask again.
 - When a rule here steered you wrong, name it and suggest running `/mhk:rules` to recheck it.
 <!-- mhk:rules:end -->
 

@@ -1,0 +1,36 @@
+### Collect from conversations
+
+**Window:** from this platform's `collected_at` to now. With no entry, ask once:
+
+- **Read your conversations from the last 14 days (recommended)**
+- **From another date**
+- **Skip history**
+
+Free text in the request can set it ("read from October").
+
+**Sources:** only this developer's, on this machine, for this platform.
+
+{{> collect_sources }}
+
+Once, on either platform: the fact files in a leftover `.mhk/memory/`. After the review, offer to delete the folder.
+
+Never read the other platform's sessions, teammates' machines, cloud sessions or other clones of the repository. For every source:
+
+- Read-only. Filter with a read-only shell command; never load a whole transcript.
+- Restate; never copy raw text into the repository. Drop anything secret, personal, or a machine path.
+- If a source can't be read, say so and continue.
+
+**What becomes a rule.** A candidate must pass all six:
+
+1. **This developer said it:** a correction, a stated intent, or an explicit choice. The agent's own inference doesn't count. A rule the developer declined when the agent offered it is out.
+2. **It binds future work.** These don't: the scope of one task ("this task only migrates"), "for now" or "not now", a one-off data or ops fix, a question, or still exploring.
+3. **The code can't defend it.** A competent developer or a fresh agent reading only the code would get it wrong, or undo it believing it's a fix. A feature the code implements fails this.
+4. **It's specific to this project,** not generic advice.
+5. **It applies to everyone who works here,** not just how this developer likes to work. "I run the app myself, don't start it" is personal: point to the developer's own instructions file and write nothing there. When unsure, ask: "team rule, or just you?"
+6. **It isn't a rule yet, on either platform.** A narrower or older rule on this platform gets an edit. A rule only on the other platform gets a port. A rule that contradicts it is a policy change.
+
+**Within one batch:** the same rule said in several sessions is one candidate, with the latest date. When the developer changed their mind in the window, only the latest statement counts; the earlier one is "not recorded: superseded".
+
+**Everything else:** a run or test trap is listed "for the testing skill", and nothing is written. Anything unclear becomes a question. The rest goes under "Not recorded", with a one-line reason.
+
+{{> rules_decisions }}

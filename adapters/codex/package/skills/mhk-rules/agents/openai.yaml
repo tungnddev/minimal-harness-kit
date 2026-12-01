@@ -1,5 +1,5 @@
 interface:
   display_name: "mhk rules"
-  short_description: "Generate verified repository rules for Codex"
+  short_description: "Set up and update repository rules for Codex"
 policy:
   allow_implicit_invocation: false

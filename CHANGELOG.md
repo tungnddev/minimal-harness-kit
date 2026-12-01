@@ -2,6 +2,23 @@
 
 Each release raises the plugin version. Claude Code and Codex download a new copy only when it changes; see [updating](docs/INSTALL.md#updating).
 
+## 0.4.0 — 2026-12-01
+
+After updating, run `/mhk:migrate` (Claude Code) or `$mhk-migrate` (Codex) once in each repository with mhk files, and commit the result. It doesn't scan the code. From that alone, an existing repository gets:
+- the reminder line naming `/mhk:rules add` (`$mhk-rules add`);
+- the memory block removed.
+
+Then each developer runs a plain `/mhk:rules` (`$mhk-rules`) on their own machine. That first update asks how far back to read their conversations, checks every rule once, and reads any `.mhk/memory/` facts once before offering to delete the folder.
+
+- **One command.** `/mhk:rules` sets rules up on a new repository and updates them afterwards; `add <rule>` records one rule and `rescan` runs the full discovery again. Free text works when the route is clear, and is asked back when it isn't. `/mhk:rules-add` and `$mhk-rules-add` are removed.
+- **Rules learn from conversations.** The update reads what this developer said since their last run (prompts, question answers and approved plans on Claude Code; session messages on Codex) and proposes what passes six checks: you said it, it binds future work, the code can't defend it, it's specific to the project, it applies to everyone, and it isn't a rule yet. Nothing raw is copied, and secrets and personal details are dropped.
+- **Rules are checked against the code changes.** The update checks the rules that the committed changes since this machine's last check could affect, never more than one check of every rule, and names what it didn't review. Code that breaks a rule is reported, contradictions are shown with both commits, and a rule only the other platform has is proposed as a port.
+- **Run state per machine.** `.mhk/local.json`, gitignored, records when you last collected and the commit the rules were last checked at. Doctor warns when it's tracked by Git.
+- **Decision records.** When a rule comes from picking one of several options and the reason compares them, the run records why in the repository's decision folder (MADR, named by date and title, never numbered), and the rule line ends with `(why: <record>)`. With no folder, setup and the update ask once whether to start `docs/decisions/`.
+- **Hard constraints through `add` and the update.** A rule that forbids reading or editing files gets its native restriction proposed beside it (`permissions.deny`, or the Codex `mhk` profile), with its own approval, as setup already did.
+- **Shared code is a catalog row.** Which helper, partial or base class to use for a kind of work goes in the catalog of the area that holds it, not in a walkthrough in the rules block. Discovery skips exemplars made mostly of calls to shared code.
+- **The memory layer is retired.** `/mhk:memory`, `$mhk-memory`, the memory block, its capture offer and doctor's Memory section are removed. What the code can't show now reaches rules through the update.
+
 ## 0.3.2 — 2026-11-20
 
 After updating, run `/mhk:migrate` (Claude Code) or `$mhk-migrate` (Codex) once in each repository with mhk rules. It doesn't scan the code. From that alone, an existing repository gets:

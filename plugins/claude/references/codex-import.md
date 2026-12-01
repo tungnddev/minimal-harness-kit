@@ -18,7 +18,7 @@ For each imported item, record its source and whether it is supported, needs cor
 
 - Keep useful topic filenames, lookup rows, scope, and wording. Translate `.mhk/rules/` links into `.claude/rules/`, including links between topics.
 - Replace the detailed Codex root index with concise Claude signposts covering the same tasks. Retain paths for automatic scoped loading and signposts for planning/new files. Translate model-directed retrieval language; do not copy it as Claude loading behavior.
-- Keep exemplars with their topics and essential wiring. Do not import the Codex memory block or memory pointers: `/mhk:memory` sets up Claude's own memory block. Never copy memory content into rules.
+- Keep exemplars with their topics and essential wiring. Do not import a Codex memory block or memory pointers: the memory layer is retired. Never copy memory content into rules.
 - Treat Codex permission/profile claims as source intent, not Claude enforcement. Retain instructional constraints; separately propose only supported `permissions.deny` additions through the command's normal configuration review. Report unsupported or unverified mappings. Never copy or modify Codex configuration.
 - If Claude guidance already exists, reconcile imported items with it. Preserve Claude-specific decisions and human content; show conflicts and proposed resolutions. Never overwrite an unowned destination topic; choose a non-colliding name or ask.
 
