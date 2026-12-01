@@ -2,6 +2,12 @@
 
 Each release raises the plugin version. Claude Code and Codex download a new copy only when it changes; see [updating](docs/INSTALL.md#updating).
 
+## 0.4.1 — 2026-12-01
+
+No migration note: repositories migrated to 0.4.0 need nothing. Running `/mhk:migrate` (`$mhk-migrate`) only moves the version entry to 0.4.1, and doctor reports that as information, not a warning.
+
+- **Migrate names the other platform only when it needs migrating.** The closing line "run `$mhk-migrate` in Codex" (or `/mhk:migrate` in Claude Code) now appears only when that platform has mhk files and a migration note is pending for them. Before, it appeared whenever the other platform's files existed, even when they were already current or hand-written.
+
 ## 0.4.0 — 2026-12-01
 
 After updating, run `/mhk:migrate` (Claude Code) or `$mhk-migrate` (Codex) once in each repository with mhk files, and commit the result. It doesn't scan the code. From that alone, an existing repository gets:

@@ -1,6 +1,6 @@
 {
   "name": "mhk",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Minimal Harness Kit — onboard a repo onto Claude Code with project-specific CLAUDE.md, scoped rules and hard constraints, kept current from your conversations and code changes; no generic-rule bloat.",
   "author": { "name": "tungnd" },
   "license": "MIT"

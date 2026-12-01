@@ -101,7 +101,7 @@ Use a repository whose mhk files came from 0.2.0 or earlier and that has no `.mh
 | Second run | "Up to date" and no diff |
 | No pending note, older entry | The only proposed change is the entry |
 | Newer entry | Set the entry above the installed version: migrate and every writer refuse to write |
-| Other platform | Its files and entry are untouched; the report points to that platform's migrate workflow |
+| Other platform | Its files and entry are untouched; the report points to that platform's migrate workflow only when a note is pending for its mhk files |
 
 ## Doctor cases — run on both platforms
 

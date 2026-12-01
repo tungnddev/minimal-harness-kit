@@ -8,7 +8,7 @@ description: Bring a repository's Codex mhk files up to the installed mhk versio
 Upgrade one repository's Codex mhk files — the `AGENTS.md` rules and memory blocks and the owned `.mhk/rules/*.md` files — to the installed mhk, {{version}}. Use the path given with the invocation, otherwise the current Git repository. Run it after updating mhk, or when another mhk skill or `$mhk-doctor` asks for it. Operate only on explicit invocation.
 
 - **Notes:** `references/migrations/<layer>/<version>.md` in this skill, one file per release that changed a layer's files.
-- **Claude files** (`CLAUDE.md`, `.claude/`) and the `claude` entry are out of scope. If they exist, end the report with one line: run `/mhk:migrate` in Claude Code.
+- **Claude files** (`CLAUDE.md`, `.claude/`) and the `claude` entry are out of scope. When Claude has mhk files (an mhk block in `CLAUDE.md` or marked topics in `.claude/rules/`) and a note below is pending for them (no `claude` entry, or a note newer than it), end the report with one line: run `/mhk:migrate` in Claude Code.
 - **Overrides.** A root `AGENTS.override.md` replaces `AGENTS.md`: report that the migrated blocks will not load while it does. Never edit overrides.
 
 {{> migrate_workflow }}

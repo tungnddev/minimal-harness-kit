@@ -21,7 +21,7 @@ disallowed-tools: Write, Edit, NotebookEdit
 Print only the report, in this shape (illustrative values):
 
 ```markdown
-**mhk doctor** · `services/api` · CLAUDE.md · mhk 0.4.0
+**mhk doctor** · `services/api` · CLAUDE.md · mhk 0.4.1
 
 **Version** · `/mhk:migrate`
 - ! rules migration 0.4.0 pending — `/mhk:rules` stops until it runs
@@ -50,11 +50,11 @@ Print only the report, in this shape (illustrative values):
 - This platform has no mhk files → skip the section, or give one `·` line if it still has an entry.
 - `.mhk/version.json` isn't valid JSON, or this platform's entry isn't a version → `✗`: every writing workflow stops on it until it is fixed by hand.
 - mhk files but no entry → `!` they predate version tracking; every writing workflow stops until `/mhk:migrate` runs.
-- Entry newer than 0.4.0 → `!` a newer mhk wrote these files → update mhk.
+- Entry newer than 0.4.1 → `!` a newer mhk wrote these files → update mhk.
 - A pending note for a layer that has files → `!` name the layer and the note versions; that layer's writing workflows stop until `/mhk:migrate` runs. Older markers are part of this finding; don't report them again.
 - Older markers while nothing is pending → `!` → remove this platform's entry, then `/mhk:migrate` checks every note.
-- Entry older than 0.4.0, nothing pending → `·` no format changes since the entry; `/mhk:migrate` only updates the entry.
-- Otherwise `✓` at 0.4.0. Never check the other platform's entry.
+- Entry older than 0.4.1, nothing pending → `·` no format changes since the entry; `/mhk:migrate` only updates the entry.
+- Otherwise `✓` at 0.4.1. Never check the other platform's entry.
 
 ### `CLAUDE.md`
 - Missing: the rules layer is not set up.
@@ -95,10 +95,10 @@ mhk writes to `CLAUDE.md` only inside its rules block, `<!-- mhk:rules:begin -->
 `.mhk/version.json` records, per platform, the mhk version that platform's mhk files were last migrated to. It is committed with them, and holds versions only:
 
 ```json
-{ "claude": "0.4.0", "codex": "0.4.0" }
+{ "claude": "0.4.1", "codex": "0.4.1" }
 ```
 
-- This platform's key is `claude`, and the installed mhk is 0.4.0. Read and write only this key; keep the other platform's entry unchanged.
+- This platform's key is `claude`, and the installed mhk is 0.4.1. Read and write only this key; keep the other platform's entry unchanged.
 - This platform's mhk files are the mhk blocks in `CLAUDE.md` and the owned topics in `.claude/rules/`, in their current or older markers. `.mhk/local.json` and a leftover `.mhk/memory/` do not count.
 - Migration notes ship for these layers. A note is pending when this platform has no entry, or when the note's version is newer than the entry.
 
