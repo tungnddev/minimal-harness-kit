@@ -2,6 +2,12 @@
 
 Each release raises the plugin version. Claude Code and Codex download a new copy only when it changes; see [updating](docs/INSTALL.md#updating).
 
+## 0.4.2 — 2026-12-02
+
+No migration note: repositories migrated to 0.4.x need nothing. Running `/mhk:migrate` (`$mhk-migrate`) only moves the version entry to 0.4.2, and doctor reports that as information, not a warning.
+
+- **Decision records are always on, and each one stands alone.** Rejecting a proposed record skips only that record. Runs no longer ask whether to start records or save `"decisions": "off"`; with no decision folder, the first record you accept creates `docs/decisions/`, and `add` proposes records too. To turn records off on your machine, set `"decisions": "off"` in `.mhk/local.json` by hand. If a 0.4.0 or 0.4.1 run saved that line after you declined one record, delete it.
+
 ## 0.4.1 — 2026-12-01
 
 No migration note: repositories migrated to 0.4.0 need nothing. Running `/mhk:migrate` (`$mhk-migrate`) only moves the version entry to 0.4.1, and doctor reports that as information, not a warning.

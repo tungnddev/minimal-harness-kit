@@ -21,7 +21,7 @@ Give a fast, **read-only** overview of the mhk layers in one repository: the pat
 Print only the report, in this shape (illustrative values):
 
 ```markdown
-**mhk doctor** · `services/api` · AGENTS.md · mhk 0.4.1
+**mhk doctor** · `services/api` · AGENTS.md · mhk 0.4.2
 
 **Version** · `$mhk-migrate`
 - ! rules migration 0.4.0 pending — `$mhk-rules` stops until it runs
@@ -50,11 +50,11 @@ Print only the report, in this shape (illustrative values):
 - This platform has no mhk files → skip the section, or give one `·` line if it still has an entry.
 - `.mhk/version.json` isn't valid JSON, or this platform's entry isn't a version → `✗`: every writing workflow stops on it until it is fixed by hand.
 - mhk files but no entry → `!` they predate version tracking; every writing workflow stops until `$mhk-migrate` runs.
-- Entry newer than 0.4.1 → `!` a newer mhk wrote these files → update mhk.
+- Entry newer than 0.4.2 → `!` a newer mhk wrote these files → update mhk.
 - A pending note for a layer that has files → `!` name the layer and the note versions; that layer's writing workflows stop until `$mhk-migrate` runs. Older markers are part of this finding; don't report them again.
 - Older markers while nothing is pending → `!` → remove this platform's entry, then `$mhk-migrate` checks every note.
-- Entry older than 0.4.1, nothing pending → `·` no format changes since the entry; `$mhk-migrate` only updates the entry.
-- Otherwise `✓` at 0.4.1. Never check the other platform's entry.
+- Entry older than 0.4.2, nothing pending → `·` no format changes since the entry; `$mhk-migrate` only updates the entry.
+- Otherwise `✓` at 0.4.2. Never check the other platform's entry.
 
 ### `AGENTS.md`
 - Missing: the rules layer is not set up.
@@ -95,10 +95,10 @@ mhk writes to `AGENTS.md` only inside its rules block, `<!-- mhk:rules:begin -->
 `.mhk/version.json` records, per platform, the mhk version that platform's mhk files were last migrated to. It is committed with them, and holds versions only:
 
 ```json
-{ "claude": "0.4.1", "codex": "0.4.1" }
+{ "claude": "0.4.2", "codex": "0.4.2" }
 ```
 
-- This platform's key is `codex`, and the installed mhk is 0.4.1. Read and write only this key; keep the other platform's entry unchanged.
+- This platform's key is `codex`, and the installed mhk is 0.4.2. Read and write only this key; keep the other platform's entry unchanged.
 - This platform's mhk files are the mhk blocks in `AGENTS.md` and the owned topics in `.mhk/rules/`, in their current or older markers. `.mhk/local.json` and a leftover `.mhk/memory/` do not count.
 - Migration notes ship for these layers. A note is pending when this platform has no entry, or when the note's version is newer than the entry.
 
@@ -118,7 +118,7 @@ mhk writes to `AGENTS.md` only inside its rules block, `<!-- mhk:rules:begin -->
 - Read and write only `rules.codex`; keep everything else in the file.
 - `collected_at`: the end of the last collect window. A "skip history" answer sets it too.
 - `checked_commit`: HEAD when the rules were last checked against everything since the previous baseline. Setup and rescan check everything, so they set it.
-- `decisions`: `"off"` when this developer declined decision records. Absent otherwise.
+- `decisions`: `"off"` turns decision records off for this developer. Only the developer sets it, by hand; runs keep it as it is and never write it.
 - No baseline: no entry for this platform, or a `checked_commit` that isn't in this clone.
 - Only setup, the update and rescan write it, after the review ends, even when every item was rejected. An abandoned run, `add` and a scoped update leave it unchanged.
 - The first write shows the new file in the diff, plus a `.mhk/local.json` line in `.gitignore` unless `git check-ignore` already ignores it. Later runs save the marks with the review's approval, and the report's last line says what was saved.

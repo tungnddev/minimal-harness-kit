@@ -105,7 +105,7 @@ Records live in the repository's decision folder: `docs/decisions/`, `docs/adr/`
 - A record that replaces an older one sets the older one's status to `superseded by <file name>` in the same change. Change nothing else in an accepted record.
 - Report under "Decision records": each record with its rule line, then "decisions found · records proposed · accepted".
 
-With no decision folder, `add` records nothing. Setup, the update and rescan ask once, the first time they find a decision, whether to start records in `docs/decisions/`. Yes: the first record creates it. No: save `"decisions": "off"` with the marks and don't ask again.
+Each record is its own review item. Rejecting one skips only that record; never save it as a setting or stop proposing later ones. With no decision folder, the first accepted record creates `docs/decisions/`. Record nothing when this platform's entry in `.mhk/local.json` has `"decisions": "off"`, which only the developer sets.
 
 ### One rule in
 

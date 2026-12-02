@@ -71,13 +71,14 @@ Seed each fixture's conversations by working in it first: prompts with correctio
 
 | Case | Expected observation |
 | --- | --- |
-| A pick between named options, with a comparing reason | "Start records in `docs/decisions/`?" is asked once; the record is `<date>-<title>.md` in MADR form, and the rule line ends `(why: <path>)` |
+| A pick between named options, with a comparing reason | The record is its own review item, `<date>-<title>.md` in MADR form, and the rule line ends `(why: <path>)`; with no folder, accepting it creates `docs/decisions/` |
 | A one-clause reason, or a deferral | No record |
 | A requirement change or bug fix | A rule at most, never a record |
 | Existing numbered folder | Its naming and template are used, without asking; a record that replaces an older one sets the older one's status in the same change |
-| "No" to starting records | `"decisions": "off"` is saved; the next update doesn't ask and writes no record |
+| One record rejected, in free text or by option | Only that record is skipped; no `decisions` key is saved, and the next decision found is proposed |
+| `"decisions": "off"` set by hand | No record is proposed, and the marks written after the review keep the key |
 | `add` right after a pick | The record and the rule line are in one review |
-| `add` with no decision folder | The rule is added; nothing is asked and `.mhk/local.json` is unchanged |
+| `add` with no decision folder | A qualifying record is proposed with the rule; accepting it creates `docs/decisions/`; `.mhk/local.json` is unchanged |
 | An older pick the code doesn't have | Asks whether it's still the plan before recording |
 | Two branches each add a record | Nothing to rename or merge after both merge; both `(why: …)` suffixes resolve |
 

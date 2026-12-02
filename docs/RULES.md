@@ -24,7 +24,7 @@ For a repository used with both agents, set up each platform. Each platform has 
 | Root guidance | `CLAUDE.md` | `AGENTS.md` |
 | Detailed rules | `.claude/rules/<topic>.md` | `.mhk/rules/<topic>.md` |
 | Optional native restriction proposals | `.claude/settings.json` | `.codex/config.toml` |
-| Decision records, when the repository keeps them | `docs/decisions/`, `docs/adr/` or `doc/adr/` | Same folder |
+| Decision records, from the first one you accept | `docs/decisions/`, `docs/adr/` or `doc/adr/` | Same folder |
 | Version of this platform's mhk files (committed) | `.mhk/version.json`, key `claude` | Same file, key `codex` |
 | This machine's last run (gitignored) | `.mhk/local.json`, `rules.claude` | Same file, `rules.codex` |
 
@@ -102,7 +102,7 @@ When a rule comes from you picking one of several named options, and the reason 
 
 Requirement changes, bug fixes, choices that end with their task, and choices whose reason fits in one clause of the rule get no record. No rule, no record. A record that replaces an older one marks the older one `superseded by <file name>`; nothing else in an accepted record changes. Records are never numbered and there's no index file, so two branches never collide.
 
-With no decision folder, `add` records nothing, and setup, the update and rescan ask once, the first time they find a decision, whether to start `docs/decisions/`. A "no" is saved in this machine's `.mhk/local.json`.
+Records are always on. Each one is approved or rejected on its own in the review, and rejecting one skips only that record. With no decision folder, the first record you accept creates `docs/decisions/`. To turn records off on your machine, add `"decisions": "off"` to this platform's entry in `.mhk/local.json` (`rules.claude` or `rules.codex`); remove it to turn them back on.
 
 ### Review and the reminder
 

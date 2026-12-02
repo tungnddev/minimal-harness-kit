@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Rules | Rules block in `CLAUDE.md`; `.claude/rules/*.md` | Rules block in `AGENTS.md`; `.mhk/rules/*.md` |
 | Optional native restrictions | Append-only `permissions.deny` proposals in `.claude/settings.json` | Separately validated proposals in `.codex/config.toml` |
-| Decision records, when the repository keeps them | `docs/decisions/` (or the repository's existing `docs/adr/`, `doc/adr/`) | The same folder |
+| Decision records, from the first one you accept | `docs/decisions/` (or the repository's existing `docs/adr/`, `doc/adr/`) | The same folder |
 | Version (committed) | `claude` entry in `.mhk/version.json` | `codex` entry in the same file |
 | This machine's last run (gitignored) | `rules.claude` in `.mhk/local.json` | `rules.codex` in the same file |
 
