@@ -1,0 +1,9 @@
+# Testing discovery
+
+Read-only discovery reference for `$mhk-testing`. The scan uses ordinary Codex tools: read-only discovery is an instruction, not enforced tool isolation. Do not claim otherwise.
+
+Allowed evidence: repository code, configuration, documentation (including requirement docs), project instruction and rule files, existing skills, existing tests and test configs, and `.env.example` files, plus the workflow's inventory. Never open `.env` files or other files holding local values: names come from `.env.example` and the inventory. Never read native personal memory stores.
+
+Playbook resources: the files in `playbooks/`, beside this reference. After fingerprinting the repository, read each playbook that matches a live surface.
+
+{{> testing_discovery }}

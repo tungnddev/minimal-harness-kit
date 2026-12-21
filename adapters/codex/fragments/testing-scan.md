@@ -1,0 +1,1 @@
+Follow [discovery.md](references/discovery.md) yourself, with the repository and the inventory, and produce the report it defines. Read-only is an instruction here, not a tool-enforced sandbox; do not claim isolation.

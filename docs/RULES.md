@@ -10,10 +10,11 @@ This guide describes the rules workflow shipped in the Claude and Codex packages
 | Verify and add one rule | `/mhk:rules add <rule>` | `$mhk-rules add <rule>` |
 | Run the full discovery scan again | `/mhk:rules rescan` | `$mhk-rules rescan` |
 | Import the other platform's rules | `/mhk:rules` on a repository without Claude rules, then **Import and verify** | `$mhk-rules` on a repository without Codex rules, then **Import and verify** |
+| Generate or refresh the project testing skill | `/mhk:testing` | `$mhk-testing` |
 | Bring mhk files up to the installed version | `/mhk:migrate` | `$mhk-migrate` |
 | Inspect surface health without writes | `/mhk:doctor` | `$mhk-doctor` |
 
-Every invocation operates on one repository, including its modules. Free text works too: "check the export rules" runs an update limited to those rules, and "add: CSV headers are Vietnamese" runs `add`. When the route isn't clear, the command asks which one you mean and does nothing until it is. A rescan runs only on the word `rescan` or after you confirm it.
+Every invocation operates on one repository, including its modules. The testing layer is independent of rules; see [TESTING.md](TESTING.md). Free text works too: "check the export rules" runs an update limited to those rules, and "add: CSV headers are Vietnamese" runs `add`. When the route isn't clear, the command asks which one you mean and does nothing until it is. A rescan runs only on the word `rescan` or after you confirm it.
 
 For a repository used with both agents, set up each platform. Each platform has its own rules documents, and each run compares with the other platform's rules read-only and proposes porting what's missing. Commit approved output yourself so teammates receive it in their checkouts. No workflow commits for you.
 
@@ -130,9 +131,9 @@ Claude natively loads path-scoped rules, with root signposts for planning and cr
 
 ## Doctor: setup health and next actions
 
-Run `/mhk:doctor` in Claude Code or `$mhk-doctor` in Codex, optionally specifying a repository path. Both doctors check surface health from one shared checklist: block markers, conflict markers in owned topics, topic routing, `paths:` globs that match nothing, pointers and named scripts that no longer exist, a leftover `.mhk/memory/`, and whether mhk files are tracked by Git (and `.mhk/local.json` isn't). Codex's also checks for a root `AGENTS.override.md`. Each reports its own platform, detects the other platform without auditing its rules, and points to that platform's doctor. It suggests an import only when the current platform lacks a rules block, and it reports this platform's version entry and any pending migration first.
+Run `/mhk:doctor` in Claude Code or `$mhk-doctor` in Codex, optionally specifying a repository path. Both doctors check surface health from one shared checklist: block markers, conflict markers in owned topics, topic routing, `paths:` globs that match nothing, pointers and named scripts that no longer exist, a leftover `.mhk/memory/`, the testing skill's pointers, value names and ignore lines, and whether mhk files are tracked by Git (and `.mhk/local.json` isn't). Codex's also checks for a root `AGENTS.override.md`. Each reports its own platform, detects the other platform without auditing its rules, and points to that platform's doctor. It suggests an import only when the current platform lacks a rules block, and it reports this platform's version entry and any pending migration first.
 
-Reports use Version, Rules, Sharing, then the other platform when present, with these marks:
+Reports use Version, Rules, Testing, Sharing, then the other platform when present, with these marks:
 
 | Mark | Meaning | Example |
 | --- | --- | --- |

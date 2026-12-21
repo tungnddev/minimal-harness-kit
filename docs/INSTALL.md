@@ -7,10 +7,12 @@
 | Rules | Rules block in `CLAUDE.md`; `.claude/rules/*.md` | Rules block in `AGENTS.md`; `.mhk/rules/*.md` |
 | Optional native restrictions | Append-only `permissions.deny` proposals in `.claude/settings.json` | Separately validated proposals in `.codex/config.toml` |
 | Decision records, from the first one you accept | `docs/decisions/` (or the repository's existing `docs/adr/`, `doc/adr/`) | The same folder |
+| Testing | `.claude/skills/testing-<project>/` (`SKILL.md`, `data.md`) | `.agents/skills/testing-<project>/` (the same files) |
+| Testing, project files | `<tests>/.env.example`, `.gitignore` lines, and a test setup only when missing | The same files |
 | Version (committed) | `claude` entry in `.mhk/version.json` | `codex` entry in the same file |
 | This machine's last run (gitignored) | `rules.claude` in `.mhk/local.json` | `rules.codex` in the same file |
 
-`mhk` keeps two bookkeeping files. The committed `.mhk/version.json` holds one version per platform and nothing else. The gitignored `.mhk/local.json` holds this machine's marks: when you last ran the update and the commit the rules were last checked at; the first run adds it to `.gitignore`. Root blocks and generated-rule markers identify managed guidance. Human content outside managed blocks and unmarked rule files is preserved. See [DESIGN.md](DESIGN.md).
+`mhk` keeps two bookkeeping files. The committed `.mhk/version.json` holds one version per platform and nothing else. The gitignored `.mhk/local.json` holds this machine's marks: when you last ran the update and the commit the rules were last checked at; the first run adds it to `.gitignore`. Root blocks and generated-rule markers identify managed guidance. The testing skill's two files carry the same `<!-- mhk:generated -->` marker; the testing layer's project files carry none: once approved, they belong to the project. Human content outside managed blocks and unmarked rule files is preserved. See [DESIGN.md](DESIGN.md).
 
 ## Claude Code
 
@@ -44,7 +46,7 @@ Add to the target repo's `.claude/settings.json`. This commits only a small poin
 
 Codex supports the same workflows as Claude Code. Its rules are retrieved through instructions in `AGENTS.md`: Codex does not natively load `.mhk/rules/` by `paths:`. The plugin supplies the routing instructions.
 
-The Codex pack is an independent plugin (`plugins/codex/`) with three explicitly invoked skills: `mhk-rules`, `mhk-migrate`, and `mhk-doctor`. It has its own catalog, `.agents/plugins/marketplace.json`, separate from the Claude catalog `.claude-plugin/marketplace.json`.
+The Codex pack is an independent plugin (`plugins/codex/`) with four explicitly invoked skills: `mhk-rules`, `mhk-testing`, `mhk-migrate`, and `mhk-doctor`. It has its own catalog, `.agents/plugins/marketplace.json`, separate from the Claude catalog `.claude-plugin/marketplace.json`.
 
 ### Per user
 
@@ -68,6 +70,7 @@ Inside any target repository:
 ```sh
 codex
 > $mhk-rules
+> $mhk-testing
 > $mhk-doctor
 ```
 
@@ -79,6 +82,8 @@ To add one rule in Codex, use `$mhk-rules add <rule text>` with an optional topi
 
 **How often.** Each developer runs a plain update on their own machine about once a week, and at least every three weeks: Claude deletes transcripts after 30 days by default (`cleanupPeriodDays`), and the update reads only what is still there. The first update on a machine asks how far back to read (14 days by default) and checks every rule once.
 
+To set up testing, invoke `$mhk-testing`. It scans how the app starts, how each role logs in, and which test data is safe to use, asks once for what the code can't show, and proposes a project skill in `.agents/skills/testing-<project>/`. You fill the values (accounts, codes) yourself in a gitignored `.env`, one per target when the app calls services that live in other repositories; the agent never asks for them in chat. From then on, Codex picks that skill whenever you ask it to write, run or plan tests, and each run leaves screenshots and a `REPORT.md` in `.evidence/`. Tests run only when you ask. It covers API tests (Hurl) and web tests (Playwright) against your local app, and mobile tests (Maestro) against a local or development backend; the mobile playbook has been run on an Android emulator only. `/mhk:testing` does the same in `.claude/skills/`; if one platform's skill exists, the other platform offers to copy and verify it.
+
 Placing the skill in a repository's `.agents/skills/` is fine for iterating on the skill itself, but it is not the supported install and does not validate the plugin.
 
 ### What it produces
@@ -86,11 +91,12 @@ Placing the skill in a repository's `.agents/skills/` is fine for iterating on t
 - A `<!-- mhk:rules:begin -->` … `<!-- mhk:rules:end -->` rules block in root `AGENTS.md` (roughly 80 lines is a warning threshold, not a required size), containing an index of detailed documents.
 - `.mhk/rules/*.md` documents. Their `paths:` frontmatter is mhk metadata. Codex opens a document because the index tells it to (model-directed retrieval), not through automatic glob loading.
 - When a rule comes from choosing between options, a decision record in the repository's decision folder, with the rule pointing to it.
+- With `$mhk-testing`, a testing skill in `.agents/skills/testing-<project>/`, plus `.env.example`, `.gitignore` lines and, only when missing, a test setup.
 - Optionally, an mhk-owned permission profile in `.codex/config.toml`. This is proposed only when its behavior has been validated against disposable fixtures. Project config requires a trusted project and may need a new session to take effect.
 
 Permission caveats: legacy `sandbox_mode` and newer `default_permissions` profiles do not compose, and a native filesystem `deny` blocks both reads and writes. Scattered generated-file edit restrictions (e.g. `**/*.g.dart`) can therefore remain reported gaps instead of becoming a broad deny that would also break code generators. See the [official permissions reference](https://learn.chatgpt.com/docs/permissions).
 
-`$mhk-rules` never modifies `CLAUDE.md` or `.claude/`. `$mhk-doctor` writes nothing: it checks setup, routing, stale references, and Git sharing, then reports which skill or manual action comes next. It does not run tests, verify the truth of guidance, or evaluate native enforcement. A layer that is not set up is informational, not an error. `/mhk:doctor` provides the same health check for Claude.
+`$mhk-rules` never modifies `CLAUDE.md` or `.claude/`. `$mhk-testing` writes only its skill folder and, with approval, the project files above; it never edits `AGENTS.md`. `$mhk-doctor` writes nothing: it checks setup, routing, stale references, the testing skill's values and ignore lines, and Git sharing, then reports which skill or manual action comes next. It does not run tests, verify the truth of guidance, or evaluate native enforcement. A layer that is not set up is informational, not an error. `/mhk:doctor` provides the same health check for Claude.
 
 A selected root `AGENTS.override.md` prevents the root `AGENTS.md` rules block from loading. `$mhk-rules` reports this conflict without deleting the override.
 

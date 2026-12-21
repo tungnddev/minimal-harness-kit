@@ -38,14 +38,17 @@ test('packages retain host entry points and render only their own rule behavior'
   assert.match(codex.get('skills/mhk-migrate/agents/openai.yaml'), /allow_implicit_invocation: false/);
 
   // Commands run only when typed; the host enforces it, not the command body.
-  assert.deepEqual([...claude.keys()].filter(name => name.startsWith('commands/')).sort(), ['commands/doctor.md', 'commands/migrate.md', 'commands/rules.md']);
-  for (const command of ['rules', 'doctor', 'migrate']) {
+  assert.deepEqual([...claude.keys()].filter(name => name.startsWith('commands/')).sort(), ['commands/doctor.md', 'commands/migrate.md', 'commands/rules.md', 'commands/testing.md']);
+  for (const command of ['rules', 'doctor', 'migrate', 'testing']) {
     const frontmatter = claude.get(`commands/${command}.md`).match(/^---\n([\s\S]*?)\n---\n/)[1];
     assert.match(frontmatter, /^disable-model-invocation: true$/m);
   }
   assert.match(claude.get('commands/doctor.md').match(/^---\n([\s\S]*?)\n---\n/)[1], /^disallowed-tools: Write, Edit, NotebookEdit$/m);
   assert.match(codex.get('skills/mhk-doctor/SKILL.md'), /^---\nname: mhk-doctor\n/);
   assert.match(codex.get('skills/mhk-doctor/agents/openai.yaml'), /allow_implicit_invocation: false/);
+  assert.match(claude.get('agents/testing-scout.md'), /^---\nname: testing-scout\n[\s\S]*?\nomitClaudeMd: true\ntools: Read, Grep, Glob\n---/);
+  assert.match(codex.get('skills/mhk-testing/SKILL.md'), /^---\nname: mhk-testing\n/);
+  assert.match(codex.get('skills/mhk-testing/agents/openai.yaml'), /allow_implicit_invocation: false/);
 
   const read = source => readFile(path.join(repositoryRoot, source), 'utf8');
   const shared = {
@@ -62,11 +65,12 @@ test('packages retain host entry points and render only their own rule behavior'
   const updateWorkflow = await read('core/rules/update-workflow.md.tmpl');
   const doctorWorkflow = await read('core/doctor/workflow.md.tmpl');
   const migrateWorkflow = await read('core/migrate/workflow.md.tmpl');
+  const testingWorkflow = await read('core/testing/workflow.md.tmpl');
   const { version } = JSON.parse(await read('package.json'));
   const migration_notes = await migrationTable(repositoryRoot, version);
-  for (const [platform, files, router, scan, update, add, doctor, migrate] of [
-    ['claude', claude, 'commands/rules.md', 'references/rules-scan.md', 'references/rules-update.md', 'references/rules-add.md', 'commands/doctor.md', 'commands/migrate.md'],
-    ['codex', codex, 'skills/mhk-rules/SKILL.md', 'skills/mhk-rules/references/scan.md', 'skills/mhk-rules/references/update.md', 'skills/mhk-rules/references/add.md', 'skills/mhk-doctor/SKILL.md', 'skills/mhk-migrate/SKILL.md'],
+  for (const [platform, files, router, scan, update, add, doctor, migrate, testing] of [
+    ['claude', claude, 'commands/rules.md', 'references/rules-scan.md', 'references/rules-update.md', 'references/rules-add.md', 'commands/doctor.md', 'commands/migrate.md', 'commands/testing.md'],
+    ['codex', codex, 'skills/mhk-rules/SKILL.md', 'skills/mhk-rules/references/scan.md', 'skills/mhk-rules/references/update.md', 'skills/mhk-rules/references/add.md', 'skills/mhk-doctor/SKILL.md', 'skills/mhk-migrate/SKILL.md', 'skills/mhk-testing/SKILL.md'],
   ]) {
     const fragments = { ...shared };
     for (const name of ['rule_discovery', 'permission_proposals', 'collect_sources']) {
@@ -79,6 +83,8 @@ test('packages retain host entry points and render only their own rule behavior'
       rules_add_command: platform === 'claude' ? '`/mhk:rules add`' : '`$mhk-rules add`',
       rules_rescan_command: platform === 'claude' ? '`/mhk:rules rescan`' : '`$mhk-rules rescan`',
       migrate_command: platform === 'claude' ? '`/mhk:migrate`' : '`$mhk-migrate`',
+      testing_command: platform === 'claude' ? '`/mhk:testing`' : '`$mhk-testing`',
+      testing_dir: platform === 'claude' ? '.claude/skills' : '.agents/skills',
       platform_key: platform,
       version,
       migration_notes,
@@ -95,8 +101,8 @@ test('packages retain host entry points and render only their own rule behavior'
     const proposals = fragments.permission_proposals.trimEnd();
     for (const name of [scan, update, add]) assert.equal(files.get(name).split(proposals).length - 1, 1, `${platform}/${name}`);
     assert.ok(!files.get(router).includes(proposals));
-    // The router holds the shared contract; it is the only writer, so the version check lives there.
-    assert.ok(files.get(router).includes(renderTemplate(shared.version_check, variables, {}).trimEnd()), `${platform}/${router}`);
+    // The router holds the shared contract, so the version check lives there and not in the route references; the testing entry point is the other writer.
+    for (const writer of [router, testing]) assert.ok(files.get(writer).includes(renderTemplate(shared.version_check, variables, {}).trimEnd()), `${platform}/${writer}`);
     assert.ok(files.get(router).includes(render(shared.local_state)), `${platform}/${router}`);
     assert.match(files.get(router), /Rescan runs only on the word or a confirmed question\./);
     for (const name of [scan, update, add]) assert.ok(!files.get(name).includes('Check the version file before any scan or draft'), `${platform}/${name}`);
@@ -113,6 +119,9 @@ test('packages retain host entry points and render only their own rule behavior'
       assert.equal(content.split(decisions).length - 1, expected, `${platform}/${filename}`);
       assert.equal(content.split('(why: ').length - 1, expected, `${platform}/${filename}`);
     }
+    // Both testing entry points run one workflow; only the discovery step differs.
+    const testingScan = await read(`adapters/${platform}/fragments/testing-scan.md`);
+    assert.ok(files.get(testing).includes(renderTemplate(testingWorkflow, variables, { ...fragments, testing_scan: testingScan }).trimEnd()), `${platform}/${testing}`);
   }
 
   // The hint names the default; the platform question is the only source choice.
@@ -133,7 +142,7 @@ test('packages retain host entry points and render only their own rule behavior'
   }
   assert.equal(claude.get('migrations/rules/0.3.0.md').includes('CLAUDE.md'), true);
   assert.equal(codex.get('skills/mhk-migrate/references/migrations/rules/0.3.0.md').includes('AGENTS.md'), true);
-  assert.match(migration_notes, /\| rules \| 0\.3\.0, 0\.3\.2, 0\.4\.0 \|\n\| memory \| 0\.4\.0 \|/);
+  assert.match(migration_notes, /\| rules \| 0\.3\.0, 0\.3\.2, 0\.4\.0 \|\n\| memory \| 0\.4\.0 \|\n\| testing \| none \|/);
   // The rules block's one fixed section reaches both root templates, both add references and the 0.3.2 note.
   for (const [files, names, command] of [
     [claude, ['templates/CLAUDE_TEMPLATE.md', 'references/rules-add.md', 'migrations/rules/0.3.2.md'], '`/mhk:rules add`'],
@@ -169,7 +178,8 @@ test('packages retain host entry points and render only their own rule behavior'
   assert.doesNotMatch(codexRules, /Claude|CLAUDE\.md|\.claude\/rules/);
   assert.match(codexRules, /<!-- mhk:generated -->/);
 
-  const core = await read('core/rules/cartographer.md');
+  const fingerprint = await read('core/shared/fingerprint.md');
+  const core = renderTemplate(await read('core/rules/cartographer.md.tmpl'), {}, { repo_fingerprint: fingerprint });
   assert.doesNotMatch(core, /Claude|Codex|root pointer|root instruction|<rules-dir>|Term map/);
   assert.match(core, /applies_to/);
   assert.match(core, /task:/);
@@ -178,6 +188,27 @@ test('packages retain host entry points and render only their own rule behavior'
   assert.ok(codex.get('skills/mhk-rules/references/repo-cartographer.md').includes(core.trimEnd()));
   for (const name of ['backend', 'frontend', 'mobile']) {
     assert.equal(claude.get(`playbooks/rules/${name}.md`), codex.get(`skills/mhk-rules/references/playbooks/${name}.md`));
+  }
+
+  // Rules and testing discovery share one fingerprint step.
+  const scout = renderTemplate(await read('core/testing/discovery.md.tmpl'), {}, { repo_fingerprint: fingerprint });
+  assert.ok(core.includes(fingerprint.trimEnd()) && scout.includes(fingerprint.trimEnd()));
+  assert.ok(claude.get('agents/testing-scout.md').includes(scout.trimEnd()));
+  assert.ok(codex.get('skills/mhk-testing/references/discovery.md').includes(scout.trimEnd()));
+  for (const name of ['backend', 'frontend', 'mobile']) {
+    assert.equal(claude.get(`playbooks/testing/${name}.md`), codex.get(`skills/mhk-testing/references/playbooks/${name}.md`));
+  }
+
+  // The generated skill lives in each host's native skill folder and is owned only by its trailing marker.
+  for (const [skill, data, directory] of [
+    [claude.get('templates/TESTING_SKILL_TEMPLATE.md'), claude.get('templates/TESTING_DATA_TEMPLATE.md'), '.claude/skills'],
+    [codex.get('skills/mhk-testing/assets/SKILL_TEMPLATE.md'), codex.get('skills/mhk-testing/assets/DATA_TEMPLATE.md'), '.agents/skills'],
+  ]) {
+    assert.ok(skill.includes(`\`${directory}/testing-<project>/SKILL.md\``));
+    assert.match(skill, /\nname: testing-<project>\ndescription: Write, generate, update, run or plan tests[^\n]*Use whenever asked to test a feature, create test cases, or check a change with tests\.\n/);
+    assert.match(skill, /<!-- mhk:generated -->\n```\n$/);
+    assert.match(data, /<!-- mhk:generated -->\n```\n$/);
+    assert.doesNotMatch(skill + data, /\bmhk:testing|\$mhk-testing/);
   }
 });
 
@@ -203,6 +234,10 @@ test('broken and escaping package references are rejected', async () => {
     ['claude', 'references/rules-update.md'],
     ['claude', 'references/rules-add.md'],
     ['claude', 'commands/doctor.md'],
+    ['claude', 'commands/testing.md'],
+    ['claude', 'agents/testing-scout.md'],
+    ['codex', 'skills/mhk-testing/SKILL.md'],
+    ['codex', 'skills/mhk-testing/references/discovery.md'],
   ]) {
     const incomplete = new Map(packages.get(platform));
     incomplete.delete(filename);
@@ -258,11 +293,11 @@ test('every layer playbook folder needs a destination on each platform', async t
   for (const directory of ['core', 'adapters', 'package.json']) {
     await cp(path.join(repositoryRoot, directory), path.join(root, directory), { recursive: true });
   }
-  await mkdir(path.join(root, 'core/testing/playbooks'), { recursive: true });
-  await writeFile(path.join(root, 'core/testing/playbooks/backend.md'), '# Testing backend\n');
-  await assert.rejects(assemblePlugins(root), /core\/testing\/playbooks has no playbook destination/);
+  await mkdir(path.join(root, 'core/review/playbooks'), { recursive: true });
+  await writeFile(path.join(root, 'core/review/playbooks/backend.md'), '# Review backend\n');
+  await assert.rejects(assemblePlugins(root), /core\/review\/playbooks has no playbook destination/);
 
-  await rm(path.join(root, 'core/testing'), { recursive: true });
+  await rm(path.join(root, 'core/review'), { recursive: true });
   await rm(path.join(root, 'core/rules/playbooks'), { recursive: true });
   await assert.rejects(assemblePlugins(root), /playbook destination declared for missing core\/rules\/playbooks/);
 });

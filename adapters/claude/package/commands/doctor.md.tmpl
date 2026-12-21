@@ -1,5 +1,5 @@
 ---
-description: Fast, read-only health check of this repo's mhk rules — what is set up, what is broken or stale, and which command fixes it. Writes nothing.
+description: Fast, read-only health check of this repo's mhk rules and testing skill — what is set up, what is broken or stale, and which command fixes it. Writes nothing.
 argument-hint: "[path]"
 disable-model-invocation: true
 disallowed-tools: Write, Edit, NotebookEdit
@@ -15,4 +15,5 @@ disallowed-tools: Write, Edit, NotebookEdit
 - **Scope.** A `paths:` glob that matches nothing means the topic never loads. A topic without `paths:` loads in every session; count it toward context size.
 - **Context size.** `CLAUDE.md` and unscoped topics load in every session. Approaching ~200 lines combined → `!`.
 - **Hard constraints.** If `.claude/settings.json` exists, it must parse as JSON; otherwise `✗` (Claude Code's own `/doctor` shows the parse error). Report how many `permissions.deny` entries it has; none is fine.
-- **Codex side.** Detect it without checking it: if root `AGENTS.md` has an mhk rules block or `.mhk/rules/` exists, add a **Codex** section with one `·` line: Codex rules present; check them with `$mhk-doctor` in Codex. If Codex has mhk rules and `CLAUDE.md` has no rules block, add that `/mhk:rules` offers to import and verify them.
+- **A `verify` skill.** A project skill named `verify` (`.claude/skills/verify/`) → `!`: it replaces Claude Code's bundled `/verify`, which then runs it before every commit. Renaming it is the user's call.
+- **Codex side.** Detect it without checking it: if root `AGENTS.md` has an mhk rules block or `.mhk/rules/` exists, add a **Codex** section with one `·` line: Codex rules present; check them with `$mhk-doctor` in Codex. If Codex has mhk rules and `CLAUDE.md` has no rules block, add that `/mhk:rules` offers to import and verify them. An mhk testing skill in `.agents/skills/` adds one `·` line: Codex testing skill present.

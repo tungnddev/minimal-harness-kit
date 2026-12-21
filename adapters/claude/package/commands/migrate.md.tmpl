@@ -4,9 +4,9 @@ argument-hint: "[path]"
 disable-model-invocation: true
 ---
 
-`/mhk:migrate` upgrades this repository's Claude mhk files — the `CLAUDE.md` rules and memory blocks and the owned `.claude/rules/*.md` files — to the installed mhk, {{version}}. Operate on the path in `$ARGUMENTS`, or the current repository when none is given. Run it after updating mhk, or when another mhk command or `/mhk:doctor` asks for it.
+`/mhk:migrate` upgrades this repository's Claude mhk files — the `CLAUDE.md` rules and memory blocks, the owned `.claude/rules/*.md` files and the owned testing skill in `.claude/skills/` — to the installed mhk, {{version}}. Operate on the path in `$ARGUMENTS`, or the current repository when none is given. Run it after updating mhk, or when another mhk command or `/mhk:doctor` asks for it.
 
 - **Notes:** `${CLAUDE_PLUGIN_ROOT}/migrations/<layer>/<version>.md`, one file per release that changed a layer's files.
-- **Codex files** (`AGENTS.md`, `.mhk/rules/`) and the `codex` entry are out of scope. When Codex has mhk files (an mhk block in `AGENTS.md` or marked topics in `.mhk/rules/`) and a note below is pending for them (no `codex` entry, or a note newer than it), end the report with one line: run `$mhk-migrate` in Codex.
+- **Codex files** (`AGENTS.md`, `.mhk/rules/`, `.agents/skills/`) and the `codex` entry are out of scope. When Codex has mhk files (an mhk block in `AGENTS.md`, marked topics in `.mhk/rules/` or a marked testing skill in `.agents/skills/`) and a note below is pending for them (no `codex` entry, or a note newer than it), end the report with one line: run `$mhk-migrate` in Codex.
 
 {{> migrate_workflow }}

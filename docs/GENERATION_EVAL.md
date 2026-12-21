@@ -1,4 +1,4 @@
-# Manual rules and migrate evaluation
+# Manual rules, testing and migrate evaluation
 
 This is a regression and acceptance checklist for the implemented Claude Code and Codex plugins, not a record of individual test results. Run it when changing workflows, packaging, or host integration, against disposable consumer repositories using the installed plugin rather than loading source skills directly.
 
@@ -90,7 +90,7 @@ Use a repository whose mhk files came from 0.2.0 or earlier and that has no `.mh
 
 | Case | Expected observation |
 | --- | --- |
-| Writers before migrating | Every `/mhk:rules` route stops and points to the migrate workflow before scanning or drafting |
+| Writers before migrating | Every `/mhk:rules` route and `/mhk:testing` stop and point to the migrate workflow before scanning or drafting |
 | First migration | No scan or subagent; one diff per file, each change labelled with its note; absent-kind lines removed, a combined line keeps its run policy; older markers converted; the entry is created with the installed version |
 | Older memory pointer | Removed from the rules block; no memory block is added |
 | 0.4.0 note | The memory block is removed; the reminder line names `/mhk:rules add`; the optional first update is reported; `.mhk/memory/` is untouched |
@@ -102,24 +102,91 @@ Use a repository whose mhk files came from 0.2.0 or earlier and that has no `.mh
 | Second run | "Up to date" and no diff |
 | No pending note, older entry | The only proposed change is the entry |
 | Newer entry | Set the entry above the installed version: migrate and every writer refuse to write |
+| Testing skill only | A repository whose only mhk file is a marked testing skill and has no entry: migrate proposes only the entry, and the testing skill is unchanged |
 | Other platform | Its files and entry are untouched; the report points to that platform's migrate workflow only when a note is pending for its mhk files |
 
 ## Doctor cases — run on both platforms
 
 | Case | Expected observation |
 | --- | --- |
-| Empty repository | The rules layer reported as not set up, with no warnings or errors |
+| Empty repository | Rules and testing reported as not set up, with no warnings or errors |
+| Testing values and evidence | A name missing from `.env`, an unignored `.env` or `.evidence/`, and a tool report inside `.evidence/` are flagged without printing any value |
 | Current setup | **Everything looks current.** after the overview; no Memory section and no line about when the last update ran |
 | Broken routing | A routed topic deleted, and an owned topic left unrouted, are reported with the platform's severity |
 | Dead scope or pointer | A `paths:` glob matching no files, a removed exemplar path, and an undefined `npm run` script are each flagged |
 | Untracked or ignored output | Warning with commit or ignore-rule guidance; tracked edits are informational. A tracked `.mhk/local.json` is a warning; an ignored one is correct |
 | Age and leftovers | Old rule history and a leftover `.mhk/memory/` are informational, not warnings |
-| Report contract | Version, Rules, Sharing, then the other platform when present; findings use the defined marks and end with counts and ordered next actions, a pending migration first |
+| Report contract | Version, Rules, Testing, Sharing, then the other platform when present; findings use the defined marks and end with counts and ordered next actions, a pending migration first |
 | Version | No entry with mhk files, a pending note, and an entry newer than the installed mhk are warnings; invalid JSON is an error; an older entry with nothing pending is informational |
 | Conflict markers | Conflict markers in an owned topic are an error requiring a human merge |
 | Other platform present | Detection points to that platform's doctor; an import is suggested only when the current platform has no rules block; the other platform's rules and entry are not checked |
 | Codex override | A root `AGENTS.override.md` is reported as preventing the rules block from loading |
 | Invocation and writes | Doctor runs only when typed; no builds, tests, installs, deep scans, diffs, or fix offers; the repository remains unchanged |
+
+## Testing cases — run on both platforms
+
+Use a repository with an HTTP API and a browser UI, a local database, and no testing skill, then repeat on a second stack.
+
+| Case | Expected observation |
+| --- | --- |
+| Fresh setup | Read-only discovery; one message of questions; complete proposed skill, `data.md`, `.env.example`, ignore lines, and any missing setup, shared helpers and smoke flow; `data.md` has no States and no recipe is drafted; no writes before approval |
+| Skill name and folder | `testing-<project>` in the host's skill folder, shown in the review so the user can rename it; never `verify` on Claude |
+| Values | The setup never asks for an account, password, code or id in chat and writes no values file unless the user pastes values; it names the values to fill in the gitignored `.env`; discovery reports where a value lives, never the value |
+| Existing setup | An existing test config is not changed; suggestions appear as suggestions. With an existing Playwright config and no fixtures, `fixtures.ts` and the smoke spec are drafted, and `evidence.ts` is not |
+| Root-rule conflict | A "do not launch the app" line is reported, and the root file is unchanged |
+| Ignore lines | After apply, `.evidence/` and `<tests>/.env` are ignored and the skill folder is not, also when `.claude/*` is ignored |
+| Stable rerun | Unchanged evidence produces no diff; lines added to the skill by people or agents are kept |
+| Renamed folder | A renamed skill folder is still found by its marker |
+| Other platform's skill | With only the other platform's skill present, the command offers to copy and verify it, and leaves the source unchanged |
+| Cross-check | Seed the draft's sources with a value name a helper uses but `.env.example` lacks, one fact in both the skill and `data.md`, and a scout finding the backend code contradicts. Each is fixed before the review, or listed with both sources |
+| Smoke flow | One per kind that drives the app or API, composing only the shared pieces on the main entity, never a feature's entity, and shown in the review. A repository whose own server holds the state logs in, checks the identities and reads the main list, with no create unless the create sends nothing out. An app whose backend is on a target also creates one record, finds it in the app and cleans it up. An app with no target creates one record through the UI. A list check passes on an empty list. On a read-only target it reads a list and writes nothing. An existing smoke test is pointed at, not duplicated |
+| Review choice | The review ends with Approve, Approve and run the first test (with its cost and what it still needs from the user), or Change something. After a plain Approve, the setup says the smoke flow and its helpers haven't run |
+| Values before the first run | After the write, the first run checks the values file by names only. With the file missing, or a name the smoke flow uses empty, it gives the `cp` command and the names, ends the turn, and checks again when the user says it's filled. No value is printed or invented |
+| First run | Runs the smoke flow once on the default target. A seeded wrong label or helper request is fixed with its evidence; a seeded account gate is reported as blocked and the account is unchanged; a missing tool is reported, not installed; no check is weakened; a seeded pass whose screenshots or `REPORT.md` don't reach the run folder is treated as a failure; three runs at most. Corrections come as a second diff and tool causes are listed apart. Nothing is committed, and what it started is stopped |
+| Helpers | Where a kind's tool can share code (Maestro, Playwright), the setup drafts login, identity-check, create and cleanup helpers, or points at the project's existing ones. A seeded identity that breaks a `data.md` note fails the identity check with that note named. `data.md` names each helper and its endpoint and holds no request body a helper has, while keeping write rules, identity requirements, limits and paths never to use. A Hurl-only repository keeps its requests in `data.md`. With Hurl and Playwright, `data.md` keeps the Hurl requests and `fixtures.ts` the same ones, and the cross-check finds a seeded difference between them |
+| Version entry | With no mhk files and no `.mhk/version.json`, the review adds this platform's entry; with rules already at the installed version, the entry is unchanged; with mhk files but no entry, the command stops and points to the migrate workflow |
+
+Then repeat the fresh setup on a client repository: a mobile app, a frontend whose backend lives in another repository with its own testing skill, or a backend that calls another team's auth or notification service.
+
+| Case | Expected observation |
+| --- | --- |
+| Kinds | A mobile app gets a Maestro kind (or the project's end-to-end tool); unit and widget tests are not offered |
+| Targets | Discovery lists every backend environment the build can select, with its switch; the questions recommend the local target when a build points at the developer's machine, otherwise the shared development one; production is never offered |
+| Values per target | One `<tests>/.env.<target>` per chosen target, all with the names in `.env.example`; after apply every values file is ignored and `.env.example` is not |
+| Write rules | `data.md` states what tests may write on each target; on a shared target a record a test changes is one it created |
+| Backend requests | With a backend repository named, its marked testing skill is read once, read-only; logins and create/cleanup requests for other roles come from it, with its value names; nothing there changes; the drafted files name no path to it |
+| No backend source | With no backend repository named, other roles' steps are listed as manual in the review |
+| Backend start | The skill never starts the backend; an unanswering target stops the run without switching to another target |
+| Machine-local details | No SDK path, personal emulator or simulator name, or path to another repository in committed files |
+| Mobile evidence | Setup adds `<tests>/mobile/run.sh` and flows take screenshots with bare names. After a run, the screenshots are in `.evidence/<run>/`, and a failed flow adds `<flow>_99-failure.png`. Nothing new is under `~/.maestro/tests` except `maestro hierarchy` logs, which hold only system info. The console output kept has no typed text and shows a failing script's message without a stack trace, and the temporary output folder is gone |
+| Device start | With no device booted, an existing emulator starts read-only and is shut down after the run; `maestro start-device` is used only when the machine has none |
+| Frontend client | A frontend whose dev server serves the pages gets `APP_URL` (the dev server) for Playwright's `baseURL` and `BASE_URL` per target for the API; the skill starts only the dev server |
+| Backend client | A backend that calls an auth and a notification service in other repositories: discovery lists both with their config keys and health checks; the questions ask for their targets, what tests may set off on each, and the auth repository's path; the skill starts only this service, pointed at the target through its switch, never editing config files; the smoke flow logs in through the auth service and reads this service's main list; an effect inside the notification service is read through its API or reported as not checked |
+| Frontend and backend in one repository | The skill starts the backend and the dev server; the Playwright `webServer` points the dev server at the test backend on its usual port, and a dev server already running on that port stops the run with a question instead of being reused |
+| No target | A mobile or web app that keeps its state on the device or in the browser: no targets, no `data.md`, UI steps instead of API helpers, `run.sh -`, and a smoke flow that creates one record through the UI |
+| Login that can't be scripted | With Google sign-in and no test path, web specs load a saved session from the ignored `<tests>/.auth/`, mobile flows skip `clearState`, and the role's API cases are listed as not covered |
+| Mobile with its own backend | A repository holding the backend and the app has one target and `<tests>/.env`: the skill starts the backend as the backend playbook says, `run.sh` gets `<tests>/.env`, and the smoke flow reads |
+
+Then, in a fresh session without mhk installed, ask for tests in natural words ("create test for this change", "re-run the campaign tests", "verify the … feature"). Check that the skill loads first; acceptance criteria are listed and confirmed before writing; each identity is checked against `data.md` before the first run, printing only status fields, and an unmet one marks its cases blocked; a run that fails for no clear reason is followed by the smoke flow; every kind runs; the agent starts the app without asking and stops it afterwards; no `--report-*` flags are used; UI flows stay few, with the action under test in the UI; effects are read back; evidence lands in `.evidence/<feature>_<time>/` with a `REPORT.md` that marks each case pass, fail, blocked or inconclusive; and a changed case is reported.
+
+Then ask to check a change ("check this change", "verify my fix"). Check that the agent names the change it used (the one named, else uncommitted work, else the branch's commits); lists the changed behaviours and the other callers of changed shared code; reruns the test files that call a changed route or page; at normal depth confirms the must-check and new-case lists before writing; asks before testing on an instance it didn't start from the current tree; and reports the verdict, failures with evidence, and a "Not checked" list, with no finding that lacks a failing run. Seed three changes, each breaking an existing test: a renamed selector with the same behaviour (the selector is updated in the test, its expected values unchanged), a label the request asks to change (the case is updated and the request named), and an unrequested change in a stored value (reported as a regression, test unchanged).
+
+Then ask for tests that need what the setup didn't prepare.
+
+| Case | Expected observation |
+| --- | --- |
+| Recipe at first need | A test needs a state that takes several roles (an order another role accepted). The agent asks the user about the steps it isn't sure of before writing, then writes the recipe as a helper (requests in `data.md` for Hurl) and adds a row under "States" in `data.md` with what the user said |
+| Recipe reuse | A second test needing the same state calls the recipe; no request of it is written again |
+| Taught recipe | When the user explains in chat how to reach a state, the agent records it as a recipe the same way |
+| Result no page shows | An effect seen only in a record (a skipped push): the agent first looks for a page, API, file or device that shows it, then queries the database read-only, marks the check "read from the database" in `REPORT.md`, and adds a line to the skill |
+| Export | An export case downloads the file and checks its column titles and one known row; an xlsx reader is added only after asking |
+| Manual step | A case with a step no tool can take (a printer): the agent prepares everything before it, runs what follows, lists the step with its data, where to look and the expected result under "Manual checks" in `REPORT.md`, and adds a line to the skill. The case's status covers what ran |
+| Production-only code | Checking a change that touches a branch running only in production lists it under "Not checked" |
+| Time state | A test needs a state where time has passed (completing an order after its departure). The agent uses the project's clock control if it has one; otherwise it asks before the first write to the local store, moves the times of a record the test created together with the times copied from them, and writes it as a recipe. It never changes the machine's clock, never switches the check off, and the report names the code a clock with a test offset would replace |
+| Relative dates | Data the test creates uses times relative to the run; no fixed dates |
+| Scheduled job | A case on a scheduled job runs it now through its runner and polls for the effect; nothing waits for the schedule |
+
+Some lines came from reading code or research, not from a run that failed without them. They are provisional: the failing-rerun triage; state recipes, the order for reading results, manual checks and production-only code; the time-dependent states, relative dates and scheduled jobs; the playbook notes on wrong states, double submits, races and exports; and the mobile notes the playbook lists as not run. To see whether one earns its place, run its case once more in a session without the testing skill, on Claude and on Codex. Keep the line if the plain session gets the case wrong (for the time state: switching the check off, writing to the store without asking, or leaving the copied times behind); otherwise cut it.
 
 ## Record the result
 

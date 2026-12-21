@@ -2,6 +2,21 @@
 
 Each release raises the plugin version. Claude Code and Codex download a new copy only when it changes; see [updating](docs/INSTALL.md#updating).
 
+## 0.5.0 — 2026-12-21
+
+No migration note: repositories migrated to 0.4.x need nothing. Running `/mhk:migrate` (`$mhk-migrate`) only moves the version entry to 0.5.0, and doctor reports that as information, not a warning. To add testing to a repository, run `/mhk:testing` (Claude Code) or `$mhk-testing` (Codex).
+
+- **New testing layer.** `/mhk:testing` and `$mhk-testing` scan one repository and propose a project skill, `testing-<project>`, in `.claude/skills/` or `.agents/skills/`. Your agent loads it when asked to write, run or plan tests, also for teammates without mhk. mhk owns only the skill folder (`SKILL.md`, `data.md`). `.env.example`, ignore lines and a missing test setup become ordinary project files. Tests run only when you ask.
+- **API, web and mobile.** One playbook per platform: Hurl for APIs, Playwright for web, Maestro for mobile. A tool the project already uses wins. The mobile playbook has been run on an Android emulator only; it lists the notes that haven't been run yet, iOS included.
+- **Your values stay out of the chat.** You fill accounts, passwords and codes in a gitignored `.env`, from the names in `.env.example`. Neither the setup nor the skill asks for them. Evidence never includes the tools' own reports, which hold tokens and passwords; mobile flows run through a script that keeps typed text out of the console and the disk.
+- **Test data has rules.** `data.md` says which accounts to reuse and never modify, which records are read-only, how to find a usable one, and how to tag and clean up what a test creates.
+- **Repositories that call other services.** A mobile app, a split frontend, or a backend that calls another team's service gets one target per environment its build or config can select, each with its own values file and its own limits on what tests may write. Production is never a target. The skill starts only the repository's own app.
+- **The setup checks its own drafts.** It cross-checks the files before the review, then offers to run one small smoke flow and fix the drafts from what it sees. It never weakens a check or changes product code, and shows its corrections as a second diff.
+- **Checks a change, not only a feature.** Asked to check a change, the agent lists what changed and who else calls it, reruns the matching tests, and adds cases for what matters at a quick, normal or deep depth. A failing rerun is either a test the change moved, a behaviour you asked to change, or a regression it reports without touching the test. What it didn't check is listed.
+- **Reports made for review.** Each run writes `.evidence/<feature>_<time>/` with screenshots and a `REPORT.md` that marks each case pass, fail, blocked or inconclusive. A step no tool can take, such as a printer, becomes a manual check with everything before it prepared.
+- **Grows with use.** A state that takes several roles or steps, or needs time to pass, is written once as a recipe when a test first needs it, after asking you about the steps it isn't sure of. The agent never changes the machine's or the device's clock.
+- **Doctor and migrate cover testing.** Doctor checks the skill's paths, compares value names without reading values, and flags values or evidence that Git doesn't ignore.
+
 ## 0.4.2 — 2026-12-02
 
 No migration note: repositories migrated to 0.4.x need nothing. Running `/mhk:migrate` (`$mhk-migrate`) only moves the version entry to 0.4.2, and doctor reports that as information, not a warning.

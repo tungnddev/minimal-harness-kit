@@ -1,15 +1,15 @@
 {
   "name": "mhk",
   "version": "{{version}}",
-  "description": "Minimal Harness Kit for Codex: verified project rules kept current from your conversations and code changes, with native permission proposals.",
+  "description": "Minimal Harness Kit for Codex: verified project rules kept current from your conversations and code changes, with native permission proposals, plus a project skill for writing and running API, web and mobile tests.",
   "author": {
     "name": "tungnd"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "Minimal Harness Kit",
-    "shortDescription": "Set up and update repository rules for Codex",
-    "longDescription": "Set up an indexed Codex harness from verified Claude mhk rules or a fresh scan, update it from your conversations and the code changes since your last run, rescan it, or add one rule. A read-only doctor reports what is set up, broken, or stale, and migrate upgrades the files after an mhk update. Native permission proposals are reviewed separately.",
+    "shortDescription": "Set up repository rules and a testing skill for Codex",
+    "longDescription": "Set up an indexed Codex harness from verified Claude mhk rules or a fresh scan, update it from your conversations and the code changes since your last run, rescan it, or add one rule. Generate a project testing skill that Codex loads when asked to write, run or plan API, web and mobile tests. A read-only doctor reports what is set up, broken, or stale, and migrate upgrades the files after an mhk update. Native permission proposals are reviewed separately.",
     "developerName": "tungnd",
     "category": "Productivity",
     "capabilities": [
@@ -18,7 +18,8 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Use $mhk-rules to set up or update Codex rules for this repository."
+      "Use $mhk-rules to set up or update Codex rules for this repository.",
+      "Use $mhk-testing to generate this repository's testing skill."
     ]
   }
 }

@@ -2,7 +2,7 @@
 
 Status: proposed scope, not implemented.
 
-MHK already ships **rules** for Claude and Codex (set up, updated from conversations and code changes, and added one at a time), plus migrate and a read-only doctor on both. See [the current setup](RULES.md). Both plugins are implemented; their main difference is native rule loading. The additions below are proposals, not current commands or automatic behavior.
+MHK already ships **rules** for Claude and Codex (set up, updated from conversations and code changes, and added one at a time) and, since 0.5.0, **testing** (a project skill for writing and running API, web and mobile tests), plus migrate and a read-only doctor on both. See [the current setup](RULES.md) and [the testing layer](TESTING.md). Both plugins are implemented; their main difference is native rule loading. The additions below are proposals, not current commands or automatic behavior.
 
 Next, we focus on two additions, plus research for a third:
 
@@ -91,6 +91,8 @@ MHK should report overlaps with visible global tools. It cannot guarantee their 
 
 **Goal:** before the agent reports relevant implementation work complete, use suitable tools to check that the requested behavior works.
 
+The testing layer covers the explicit part: asked to check a change, the project's testing skill runs the matching tests and reports the four outcomes below. What remains here is the automatic trigger and work the testing skill's tools don't reach.
+
 Build, tests, and lint remain part of verification. Add direct behavioral checks through existing browser, web, mobile, or other selected capabilities when the task needs them.
 
 ### How it works
@@ -141,7 +143,7 @@ The implementation order is capability selection and sync, capability checks for
 
 ## 3. Codebase foundation: research for new and badly built projects
 
-Status: research from 2026-11-17 to 2026-11-20, not scoped. It starts after testing 0.4.0.
+Status: research from 2026-11-17 to 2026-11-20, not scoped. It starts after the testing release (0.5.0).
 
 **Problem.** Rules are derived from the code. That works when the code has one right way to do each task. It fails in three cases:
 - A legacy variant is the majority, so the agent copies it.

@@ -1,5 +1,5 @@
 ---
-description: Fast, read-only health check of this repo's mhk rules — what is set up, what is broken or stale, and which command fixes it. Writes nothing.
+description: Fast, read-only health check of this repo's mhk rules and testing skill — what is set up, what is broken or stale, and which command fixes it. Writes nothing.
 argument-hint: "[path]"
 disable-model-invocation: true
 disallowed-tools: Write, Edit, NotebookEdit
@@ -12,8 +12,8 @@ disallowed-tools: Write, Edit, NotebookEdit
 ## Ground rules
 
 - **Read-only.** Create, edit, move, delete, format, or stage nothing, in the repository or anywhere else. Run no build, test, install, or code-generation command and no discovery scan. Use `git` only for read-only queries such as `git ls-files`, `git status --porcelain`, `git check-ignore`, `git log`, and `git rev-list --count`.
-- **Fast.** Batch the work: list the mhk files and search them for markers in a few calls; read `CLAUDE.md`, the owned topics, and `.mhk/version.json` once each. Check every pointer by existence (a listing or glob), never by opening its target.
-- **Surface health, not verification.** Doctor checks that mhk's files are well-formed and consistent, are shared through Git, and still name paths, globs, and scripts that exist. It never judges whether a rule is still *true*: `/mhk:rules` re-verifies rules against the code. A clean report is not verification.
+- **Fast.** Batch the work: list the mhk files and search them for markers in a few calls; read `CLAUDE.md`, the owned topics, `.mhk/version.json`, and the testing skill once each. Check every pointer by existence (a listing or glob), never by opening its target.
+- **Surface health, not verification.** Doctor checks that mhk's files are well-formed and consistent, are shared through Git, and still name paths, globs, and scripts that exist. It never judges whether a rule or a skill line is still *true*: `/mhk:rules` and a `/mhk:testing` rerun re-verify content against the code. A clean report is not verification.
 - **Owned content only.** Text outside mhk blocks and unmarked files in `.claude/rules/` are human-authored: count them, never flag them.
 
 ## Report
@@ -21,7 +21,7 @@ disallowed-tools: Write, Edit, NotebookEdit
 Print only the report, in this shape (illustrative values):
 
 ```markdown
-**mhk doctor** · `services/api` · CLAUDE.md · mhk 0.4.2
+**mhk doctor** · `services/api` · CLAUDE.md · mhk 0.5.0
 
 **Version** · `/mhk:migrate`
 - ! rules migration 0.4.0 pending — `/mhk:rules` stops until it runs
@@ -31,6 +31,9 @@ Print only the report, in this shape (illustrative values):
 - ✗ `.claude/rules/payments.md` is routed from CLAUDE.md but missing
 - ! `.claude/rules/api.md` — `paths:` glob `src/api/**` matches no files
 
+**Testing** · `/mhk:testing`
+- ✓ `.claude/skills/testing-shop/` — 2 kinds (API, web) · data.md · 7 value names, `.env` in sync
+
 **Sharing**
 - ! `.claude/rules/api.md` is untracked, so teammates won't receive it → commit it
 - · rules last changed 3 months ago, 212 commits since
@@ -39,7 +42,7 @@ Print only the report, in this shape (illustrative values):
 ```
 
 - Marks: `✓` healthy · `!` warning: works today but is drifting, at risk, or waiting on a migration · `✗` error: guidance will not load, points at nothing, or blocks the next workflow · `·` information: a neutral fact or an optional layer that is not set up. A layer that is not set up is never a warning or an error.
-- Sections in this order: Version, Rules, Sharing, then the other platform when present. A healthy section is a single `✓` line with its overview counts; otherwise give the overview line, then one line per finding.
+- Sections in this order: Version, Rules, Testing, Sharing, then the other platform when present. A healthy section is a single `✓` line with its overview counts; otherwise give the overview line, then one line per finding.
 - On a `!` or `✗` line whose fix is not the section's command (a commit, a human merge), name the fix after `→`. Collapse repeated findings of one kind into one line with up to three examples and "and N more".
 - End with one line: the error and warning counts, then the commands to run in order, errors first. A pending migration comes first, because the other writing commands stop until it runs. With no `!` or `✗`, end with **Everything looks current.**, plus any optional next step suggested by a `·` line.
 - Report counts and paths only: never file bodies and never matched sensitive text. Propose no diffs or rewritten content, and do not offer to run a fix; the user runs the next command deliberately.
@@ -50,11 +53,11 @@ Print only the report, in this shape (illustrative values):
 - This platform has no mhk files → skip the section, or give one `·` line if it still has an entry.
 - `.mhk/version.json` isn't valid JSON, or this platform's entry isn't a version → `✗`: every writing workflow stops on it until it is fixed by hand.
 - mhk files but no entry → `!` they predate version tracking; every writing workflow stops until `/mhk:migrate` runs.
-- Entry newer than 0.4.2 → `!` a newer mhk wrote these files → update mhk.
+- Entry newer than 0.5.0 → `!` a newer mhk wrote these files → update mhk.
 - A pending note for a layer that has files → `!` name the layer and the note versions; that layer's writing workflows stop until `/mhk:migrate` runs. Older markers are part of this finding; don't report them again.
 - Older markers while nothing is pending → `!` → remove this platform's entry, then `/mhk:migrate` checks every note.
-- Entry older than 0.4.2, nothing pending → `·` no format changes since the entry; `/mhk:migrate` only updates the entry.
-- Otherwise `✓` at 0.4.2. Never check the other platform's entry.
+- Entry older than 0.5.0, nothing pending → `·` no format changes since the entry; `/mhk:migrate` only updates the entry.
+- Otherwise `✓` at 0.5.0. Never check the other platform's entry.
 
 ### `CLAUDE.md`
 - Missing: the rules layer is not set up.
@@ -70,9 +73,16 @@ Print only the report, in this shape (illustrative values):
 - **Commands.** A listed command that runs a named script or target (`npm run <x>`, `pnpm <x>`, `yarn <x>`, `make <x>`, `just <x>`) must be defined in the manifest at its stated working directory. Undefined → `!`. Never run the command.
 - **Leftover store.** A `.mhk/memory/` folder → `·` the next `/mhk:rules` update reads its facts once and offers to delete it.
 
+### Testing layer
+- **Skill.** The owned testing skill is the `.claude/skills/*/SKILL.md` ending with `<!-- mhk:generated -->`. None → `·` not set up. More than one → `✗`: `/mhk:testing` stops until one is removed by hand. Report its folder and the test kinds its Layout and run section lists. A `data.md` beside it without the marker → `!`.
+- **Pointers.** Repository paths the skill and `data.md` name (tests folder, configs, helpers, requirement docs) must exist; skip slots such as `<feature>`. Missing → `!` stale pointer.
+- **Values.** The skill names `<tests>/.env.example`; missing → `!`. The values files are `<tests>/.env`, or one `<tests>/.env.<target>` per target the skill's Targets section lists. Compare variable names only: list each one's names with `grep -oE '^[A-Z][A-Z0-9_]*=' <tests>/.env`, never open it, and never print a value. A name in `.env.example` but not in a values file → `!`. No values file → `·`: each developer creates them from `.env.example`.
+- **Ignored.** A values file or a saved session (`<tests>/.auth/`) not ignored (`git check-ignore`) → `✗`: its secrets would be committed. `.evidence/` not ignored → `!`.
+- **Evidence.** A tool report inside `.evidence/` (`playwright-report/`, `test-results/`, the output of a Hurl `--report-*` flag) → `!`: tool reports hold tokens and passwords; delete it by hand.
+
 ### Sharing
 - Outside a Git repository, say so in one `·` line and skip this section.
-- `CLAUDE.md`, owned topics, or `.mhk/version.json` untracked or ignored → `!` teammates won't receive them; the fix is committing them or dropping the ignore rule. Tracked files with uncommitted changes → `·`.
+- `CLAUDE.md`, owned topics, `.mhk/version.json`, the testing skill, or `<tests>/.env.example` untracked or ignored → `!` teammates won't receive them; the fix is committing them or dropping the ignore rule. Tracked files with uncommitted changes → `·`.
 - `.mhk/local.json` tracked (`git ls-files`) → `!` one machine's marks reach every teammate → untrack it and ignore it. Untracked or ignored is correct; say nothing.
 - **Freshness.** One `·` line: when `CLAUDE.md` and the owned topics last changed (`git log -1`) and how many commits have landed since. This is context, not a defect; a long gap is a reason to run `/mhk:rules`, which re-verifies.
 
@@ -95,17 +105,18 @@ mhk writes to `CLAUDE.md` only inside its rules block, `<!-- mhk:rules:begin -->
 `.mhk/version.json` records, per platform, the mhk version that platform's mhk files were last migrated to. It is committed with them, and holds versions only:
 
 ```json
-{ "claude": "0.4.2", "codex": "0.4.2" }
+{ "claude": "0.5.0", "codex": "0.5.0" }
 ```
 
-- This platform's key is `claude`, and the installed mhk is 0.4.2. Read and write only this key; keep the other platform's entry unchanged.
-- This platform's mhk files are the mhk blocks in `CLAUDE.md` and the owned topics in `.claude/rules/`, in their current or older markers. `.mhk/local.json` and a leftover `.mhk/memory/` do not count.
+- This platform's key is `claude`, and the installed mhk is 0.5.0. Read and write only this key; keep the other platform's entry unchanged.
+- This platform's mhk files are the mhk blocks in `CLAUDE.md` and the owned topics in `.claude/rules/`, in their current or older markers, and the testing skill: the `.claude/skills/*/SKILL.md` ending with `<!-- mhk:generated -->`, with its `data.md`. `.mhk/local.json`, a leftover `.mhk/memory/` and the project files the testing workflow writes do not count.
 - Migration notes ship for these layers. A note is pending when this platform has no entry, or when the note's version is newer than the entry.
 
 | Layer | Migration notes |
 | --- | --- |
 | rules | 0.3.0, 0.3.2, 0.4.0 |
 | memory | 0.4.0 |
+| testing | none |
 
 ### Run state: `.mhk/local.json`
 
@@ -129,4 +140,5 @@ mhk writes to `CLAUDE.md` only inside its rules block, `<!-- mhk:rules:begin -->
 - **Scope.** A `paths:` glob that matches nothing means the topic never loads. A topic without `paths:` loads in every session; count it toward context size.
 - **Context size.** `CLAUDE.md` and unscoped topics load in every session. Approaching ~200 lines combined → `!`.
 - **Hard constraints.** If `.claude/settings.json` exists, it must parse as JSON; otherwise `✗` (Claude Code's own `/doctor` shows the parse error). Report how many `permissions.deny` entries it has; none is fine.
-- **Codex side.** Detect it without checking it: if root `AGENTS.md` has an mhk rules block or `.mhk/rules/` exists, add a **Codex** section with one `·` line: Codex rules present; check them with `$mhk-doctor` in Codex. If Codex has mhk rules and `CLAUDE.md` has no rules block, add that `/mhk:rules` offers to import and verify them.
+- **A `verify` skill.** A project skill named `verify` (`.claude/skills/verify/`) → `!`: it replaces Claude Code's bundled `/verify`, which then runs it before every commit. Renaming it is the user's call.
+- **Codex side.** Detect it without checking it: if root `AGENTS.md` has an mhk rules block or `.mhk/rules/` exists, add a **Codex** section with one `·` line: Codex rules present; check them with `$mhk-doctor` in Codex. If Codex has mhk rules and `CLAUDE.md` has no rules block, add that `/mhk:rules` offers to import and verify them. An mhk testing skill in `.agents/skills/` adds one `·` line: Codex testing skill present.

@@ -1,6 +1,6 @@
 ---
 name: mhk-doctor
-description: Fast, read-only health check of a repository's mhk rules for Codex — what is set up, what is broken or stale, and which skill fixes it. Use only when explicitly invoked.
+description: Fast, read-only health check of a repository's mhk rules and testing skill for Codex — what is set up, what is broken or stale, and which skill fixes it. Use only when explicitly invoked.
 ---
 
 # mhk doctor for Codex
@@ -17,4 +17,5 @@ Give a fast, **read-only** overview of the mhk layers in one repository: the pat
 - **Size.** A rules block beyond ~80 lines → `!`. `AGENTS.md` approaching the host's `project_doc_max_bytes` limit → `!`.
 - **Native restrictions.** If `.codex/config.toml` exists, report in one `·` line whether it carries mhk-owned entries (marked by in-band ownership comments). Doctor does not evaluate effective configuration or claim enforcement.
 - **Personal memory.** Never read Codex's own memories or any personal memory store.
-- **Claude side.** Detect it without checking it: if `CLAUDE.md` has an mhk rules block, add a **Claude Code** section with one `·` line: Claude rules present; check them with `/mhk:doctor` in Claude Code. If Claude has mhk rules and `AGENTS.md` has no rules block, add that `$mhk-rules` offers to import and verify them.
+- **Testing skill loading.** Codex chooses the testing skill by its description. An `agents/openai.yaml` beside it that sets `allow_implicit_invocation: false` → `!`: the skill then loads only when named.
+- **Claude side.** Detect it without checking it: if `CLAUDE.md` has an mhk rules block, add a **Claude Code** section with one `·` line: Claude rules present; check them with `/mhk:doctor` in Claude Code. If Claude has mhk rules and `AGENTS.md` has no rules block, add that `$mhk-rules` offers to import and verify them. An mhk testing skill in `.claude/skills/` adds one `·` line: Claude testing skill present.

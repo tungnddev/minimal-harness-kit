@@ -4,7 +4,7 @@ Work in exactly one repository, including its live packages. Use only sources pe
 
 ## Focus the scan
 
-Start with the supplied inventory, human guidance, manifests, workspace configuration, and shared entry points. Follow each start script and entrypoint to what it actually loads (servers, jobs, consumers, environments); a registry nothing loads is not live wiring. Identify the stack, live versus excluded packages, major responsibilities, and useful commands with their working directories and prerequisites. Inspect test contents before describing a test target as useful; a test directory alone is insufficient.
+{{> repo_fingerprint }}
 
 Read each supplied playbook that matches a live package. Its categories are prompts for relevant discovery, not a checklist that must be completed. Parenthesized examples illustrate a concept; look for this stack's equivalent, and skip the item if none exists. Inspect representative modules and relevant variants. Expand only to resolve uncertainty that would change useful guidance. Stop when the main boundaries, rules, reuse surfaces, and examples are supported; leave implementation details for the coding task.
 

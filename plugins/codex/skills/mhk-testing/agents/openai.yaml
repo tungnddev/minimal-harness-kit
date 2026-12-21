@@ -1,0 +1,5 @@
+interface:
+  display_name: "mhk testing"
+  short_description: "Generate the project testing skill for Codex"
+policy:
+  allow_implicit_invocation: false

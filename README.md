@@ -28,7 +28,7 @@ Your project has a way of doing things: the command that actually runs the tests
 
 **Native files only.** The output is what your agent already reads: `CLAUDE.md` and `.claude/rules/` for Claude Code, `AGENTS.md` and linked topics for Codex. No server, no background process.
 
-**Generate once, then it works without `mhk`.** The method stays in the plugin; your repo gets only the result. Once committed, every teammate's agent follows the rules and offers to record a correction as a new rule, on any machine, with no `mhk` installed. You need `mhk` only to set up and update.
+**Generate once, then it works without `mhk`.** The method stays in the plugin; your repo gets only the result. Once committed, every teammate's agent follows the rules, tests the project's way and offers to record a correction as a new rule, on any machine, with no `mhk` installed. You need `mhk` only to set up and update.
 
 **You stay in control.** Every change is a diff you approve, existing guidance is kept, and `mhk` never commits for you.
 
@@ -37,10 +37,13 @@ Your project has a way of doing things: the command that actually runs the tests
 | Layer | What your agent gets | Claude Code | Codex |
 | --- | --- | --- | --- |
 | **Rules** | Real commands, project rules, helpers to reuse and examples to follow, in `CLAUDE.md` + `.claude/rules/` or `AGENTS.md` + `.mhk/rules/` | `/mhk:rules`<br>`/mhk:rules add <rule>`<br>`/mhk:rules rescan` | `$mhk-rules`<br>`$mhk-rules add <rule>`<br>`$mhk-rules rescan` |
+| **Testing** | A project skill for writing and running API, web and mobile tests against your local app or a development backend, with test-data rules and screenshot evidence, in `.claude/skills/` or `.agents/skills/` | `/mhk:testing` | `$mhk-testing` |
 
 A plain `/mhk:rules` sets rules up on a new repository and updates them afterwards: it reads what you told your agent since your last run and checks the rules that the code changes since then could affect. When a rule comes from choosing between options, it also records why in your decision folder (`docs/decisions/`, MADR) and the rule points to it.
 
 **In a team,** each developer's update reads only their own conversations and checks everyone's committed changes. Rules reach teammates through Git and your normal code review.
+
+`/mhk:testing` writes one project skill, `testing-<project>`: how to start the app and log in, which test data is safe to use, and what counts as evidence. You fill the accounts and codes yourself in a gitignored `.env`. From then on, ask in ordinary words ("test this feature", "check this change"): your agent confirms the cases, runs them with Hurl, Playwright or Maestro, and leaves screenshots and a `REPORT.md` for you to review. Tests run only when you ask.
 
 More layers are planned; see [What's next](#whats-next).
 
@@ -113,9 +116,9 @@ codex plugin add mhk@minimal-harness-kit-codex
 
 Then work inside your project: in Claude Code run `/reload-plugins` first; in Codex start a new session.
 
-Start with `/mhk:rules` (`$mhk-rules` in Codex): review the proposed diff and commit it. When you correct a convention, the agent suggests `/mhk:rules add` so the rules grow as you work. Run `/mhk:rules` again about once a week: it picks up what you said and what changed since your last run. After updating mhk, run `/mhk:migrate` once per repository. Commands run only when you type them.
+Start with `/mhk:rules` (`$mhk-rules` in Codex): review the proposed diff and commit it. When you correct a convention, the agent suggests `/mhk:rules add` so the rules grow as you work. Run `/mhk:rules` again about once a week: it picks up what you said and what changed since your last run. When you want your agent to test features, run `/mhk:testing` (`$mhk-testing`) once. After updating mhk, run `/mhk:migrate` once per repository. Commands run only when you type them.
 
-[Team installation and updates →](docs/INSTALL.md) · [Rules in depth →](docs/RULES.md)
+[Team installation and updates →](docs/INSTALL.md) · [Rules in depth →](docs/RULES.md) · [Testing in depth →](docs/TESTING.md)
 
 ## Why not just…
 
@@ -132,8 +135,8 @@ Start with `/mhk:rules` (`$mhk-rules` in Codex): review the proposed diff and co
 flowchart LR
   core["core/<br/>shared method: discovery,<br/>workflows, playbooks, templates"] --> build["build and<br/>validation"]
   adapters["adapters/<br/>Claude and Codex specifics"] --> build
-  build --> claude["plugins/claude"] --> crepo["your repo:<br/>CLAUDE.md, .claude/rules/"]
-  build --> codex["plugins/codex"] --> xrepo["your repo:<br/>AGENTS.md, .mhk/rules/"]
+  build --> claude["plugins/claude"] --> crepo["your repo:<br/>CLAUDE.md, .claude/rules/,<br/>.claude/skills/"]
+  build --> codex["plugins/codex"] --> xrepo["your repo:<br/>AGENTS.md, .mhk/rules/,<br/>.agents/skills/"]
 ```
 
 - **One method, two agents.** Both plugins are built from one shared source, with concrete instructions for each host.
@@ -145,11 +148,11 @@ flowchart LR
 
 ## What's next
 
-We're exploring project tool selection and work verification: helping teams choose useful AI capabilities, share that setup, and check completed work. These are [proposed next steps](docs/NEXT_PHASE.md). The standalone CLI is currently a placeholder.
+Next for testing: the mobile playbook on iOS simulators and extra devices, reruns of client-repository skills, then more platforms, one playbook each. We're also exploring project tool selection: helping teams choose useful AI capabilities and share that setup ([proposed next steps](docs/NEXT_PHASE.md)). The standalone CLI is currently a placeholder.
 
 ## Documentation and contributing
 
-[Rules](docs/RULES.md) · [Installation](docs/INSTALL.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation](docs/GENERATION_EVAL.md)
+[Rules](docs/RULES.md) · [Testing](docs/TESTING.md) · [Installation](docs/INSTALL.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation](docs/GENERATION_EVAL.md)
 
 Edit shared behavior in `core/` and platform behavior in `adapters/`, then run `npm run build:plugins`, `npm test` and `npm run check:plugins`. The `plugins/` directories hold the generated installable packages; see the [maintainer guide](docs/ARCHITECTURE.md#maintainer-workflow).
 

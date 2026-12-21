@@ -1,8 +1,8 @@
 ## Ground rules
 
 - **Read-only.** Create, edit, move, delete, format, or stage nothing, in the repository or anywhere else. Run no build, test, install, or code-generation command and no discovery scan. Use `git` only for read-only queries such as `git ls-files`, `git status --porcelain`, `git check-ignore`, `git log`, and `git rev-list --count`.
-- **Fast.** Batch the work: list the mhk files and search them for markers in a few calls; read `{{root_file}}`, the owned topics, and `.mhk/version.json` once each. Check every pointer by existence (a listing or glob), never by opening its target.
-- **Surface health, not verification.** Doctor checks that mhk's files are well-formed and consistent, are shared through Git, and still name paths, globs, and scripts that exist. It never judges whether a rule is still *true*: {{rules_command}} re-verifies rules against the code. A clean report is not verification.
+- **Fast.** Batch the work: list the mhk files and search them for markers in a few calls; read `{{root_file}}`, the owned topics, `.mhk/version.json`, and the testing skill once each. Check every pointer by existence (a listing or glob), never by opening its target.
+- **Surface health, not verification.** Doctor checks that mhk's files are well-formed and consistent, are shared through Git, and still name paths, globs, and scripts that exist. It never judges whether a rule or a skill line is still *true*: {{rules_command}} and a {{testing_command}} rerun re-verify content against the code. A clean report is not verification.
 - **Owned content only.** Text outside mhk blocks and unmarked files in `{{rules_dir}}/` are human-authored: count them, never flag them.
 
 ## Report
@@ -20,6 +20,9 @@ Print only the report, in this shape (illustrative values):
 - ✗ `{{rules_dir}}/payments.md` is routed from {{root_file}} but missing
 - ! `{{rules_dir}}/api.md` — `paths:` glob `src/api/**` matches no files
 
+**Testing** · {{testing_command}}
+- ✓ `{{testing_dir}}/testing-shop/` — 2 kinds (API, web) · data.md · 7 value names, `.env` in sync
+
 **Sharing**
 - ! `{{rules_dir}}/api.md` is untracked, so teammates won't receive it → commit it
 - · rules last changed 3 months ago, 212 commits since
@@ -28,7 +31,7 @@ Print only the report, in this shape (illustrative values):
 ```
 
 - Marks: `✓` healthy · `!` warning: works today but is drifting, at risk, or waiting on a migration · `✗` error: guidance will not load, points at nothing, or blocks the next workflow · `·` information: a neutral fact or an optional layer that is not set up. A layer that is not set up is never a warning or an error.
-- Sections in this order: Version, Rules, Sharing, then the other platform when present. A healthy section is a single `✓` line with its overview counts; otherwise give the overview line, then one line per finding.
+- Sections in this order: Version, Rules, Testing, Sharing, then the other platform when present. A healthy section is a single `✓` line with its overview counts; otherwise give the overview line, then one line per finding.
 - On a `!` or `✗` line whose fix is not the section's command (a commit, a human merge), name the fix after `→`. Collapse repeated findings of one kind into one line with up to three examples and "and N more".
 - End with one line: the error and warning counts, then the commands to run in order, errors first. A pending migration comes first, because the other writing commands stop until it runs. With no `!` or `✗`, end with **Everything looks current.**, plus any optional next step suggested by a `·` line.
 - Report counts and paths only: never file bodies and never matched sensitive text. Propose no diffs or rewritten content, and do not offer to run a fix; the user runs the next command deliberately.
@@ -59,9 +62,16 @@ Print only the report, in this shape (illustrative values):
 - **Commands.** A listed command that runs a named script or target (`npm run <x>`, `pnpm <x>`, `yarn <x>`, `make <x>`, `just <x>`) must be defined in the manifest at its stated working directory. Undefined → `!`. Never run the command.
 - **Leftover store.** A `.mhk/memory/` folder → `·` the next {{rules_command}} update reads its facts once and offers to delete it.
 
+### Testing layer
+- **Skill.** The owned testing skill is the `{{testing_dir}}/*/SKILL.md` ending with `<!-- mhk:generated -->`. None → `·` not set up. More than one → `✗`: {{testing_command}} stops until one is removed by hand. Report its folder and the test kinds its Layout and run section lists. A `data.md` beside it without the marker → `!`.
+- **Pointers.** Repository paths the skill and `data.md` name (tests folder, configs, helpers, requirement docs) must exist; skip slots such as `<feature>`. Missing → `!` stale pointer.
+- **Values.** The skill names `<tests>/.env.example`; missing → `!`. The values files are `<tests>/.env`, or one `<tests>/.env.<target>` per target the skill's Targets section lists. Compare variable names only: list each one's names with `grep -oE '^[A-Z][A-Z0-9_]*=' <tests>/.env`, never open it, and never print a value. A name in `.env.example` but not in a values file → `!`. No values file → `·`: each developer creates them from `.env.example`.
+- **Ignored.** A values file or a saved session (`<tests>/.auth/`) not ignored (`git check-ignore`) → `✗`: its secrets would be committed. `.evidence/` not ignored → `!`.
+- **Evidence.** A tool report inside `.evidence/` (`playwright-report/`, `test-results/`, the output of a Hurl `--report-*` flag) → `!`: tool reports hold tokens and passwords; delete it by hand.
+
 ### Sharing
 - Outside a Git repository, say so in one `·` line and skip this section.
-- `{{root_file}}`, owned topics, or `.mhk/version.json` untracked or ignored → `!` teammates won't receive them; the fix is committing them or dropping the ignore rule. Tracked files with uncommitted changes → `·`.
+- `{{root_file}}`, owned topics, `.mhk/version.json`, the testing skill, or `<tests>/.env.example` untracked or ignored → `!` teammates won't receive them; the fix is committing them or dropping the ignore rule. Tracked files with uncommitted changes → `·`.
 - `.mhk/local.json` tracked (`git ls-files`) → `!` one machine's marks reach every teammate → untrack it and ignore it. Untracked or ignored is correct; say nothing.
 - **Freshness.** One `·` line: when `{{root_file}}` and the owned topics last changed (`git log -1`) and how many commits have landed since. This is context, not a defect; a long gap is a reason to run {{rules_command}}, which re-verifies.
 

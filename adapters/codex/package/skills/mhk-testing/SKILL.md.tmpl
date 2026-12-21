@@ -1,0 +1,25 @@
+---
+name: mhk-testing
+description: Generate or update a repository's project testing skill for Codex — how the agent writes, runs and reports API, web and mobile tests there, with test-data rules and a values template — from a focused scan. Use only when explicitly invoked.
+---
+
+# mhk testing for Codex
+
+Build one repository's testing skill, `.agents/skills/testing-<project>/`, which Codex chooses by itself whenever someone asks it to write, run or plan tests. The skill holds only what an agent can't derive from the code or gets wrong: which test kinds exist and how to run them, how to start the app and log in, how to treat shared test data, what counts as evidence, and the project's traps.
+
+Resolve the repository from the invocation, otherwise the current Git repository. One repository gets one skill at its root, also in a monorepo. Operate only on explicit invocation. Start the app or run tests only in the first run, after the user chooses it in the review.
+
+## Resources
+
+- Playbooks, one per platform: the files in `references/playbooks/`. Discovery reads the ones that match.
+- [SKILL_TEMPLATE.md](assets/SKILL_TEMPLATE.md), [DATA_TEMPLATE.md](assets/DATA_TEMPLATE.md) and [ENV_TEMPLATE.md](assets/ENV_TEMPLATE.md): shape, not facts.
+
+## Codex specifics
+
+- **Loading.** Codex chooses a repository skill when a task matches its `description`, so the generated skill needs no `AGENTS.md` row. Don't give it an `agents/openai.yaml` that turns implicit invocation off.
+- **A Claude skill.** If `.claude/skills/*/SKILL.md` holds an mhk testing skill (ending with `<!-- mhk:generated -->`) and `.agents/skills/` has none, ask once before discovery: **Copy and verify the Claude skill (recommended)** or **Fresh scan**. Copying keeps its content, rechecks its paths, commands and requests with targeted reads, and proposes the same files under `.agents/skills/`. Never modify `CLAUDE.md` or `.claude/`. When both exist, an ordinary rerun converges the Codex skill only.
+- **Personal memory.** Never read Codex's own memories.
+
+{{> testing_workflow }}
+
+Label the final diffs by file. The owned files and this platform's entry in `.mhk/version.json` are the whole state; no audit log or cache is written into the target repository.

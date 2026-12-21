@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 const sharedFragments = {
-  cartographer: 'core/rules/cartographer.md',
+  cartographer: 'core/rules/cartographer.md.tmpl',
   rules_template: 'core/rules/templates/rules.md.tmpl',
   rules_workflow: 'core/rules/workflow.md.tmpl',
   rules_collect: 'core/rules/collect.md.tmpl',
@@ -15,20 +15,26 @@ const sharedFragments = {
   rules_add_workflow: 'core/rules/add-workflow.md.tmpl',
   rules_reminder: 'core/rules/reminder.md.tmpl',
   root_blocks: 'core/shared/root-blocks.md.tmpl',
+  repo_fingerprint: 'core/shared/fingerprint.md',
   doctor_workflow: 'core/doctor/workflow.md.tmpl',
   version_file: 'core/shared/version-file.md.tmpl',
   version_check: 'core/shared/version-check.md.tmpl',
   local_state: 'core/shared/local-state.md.tmpl',
   migrate_workflow: 'core/migrate/workflow.md.tmpl',
+  testing_workflow: 'core/testing/workflow.md.tmpl',
+  testing_discovery: 'core/testing/discovery.md.tmpl',
+  testing_skill_template: 'core/testing/templates/skill.md.tmpl',
+  testing_data_template: 'core/testing/templates/data.md.tmpl',
+  testing_env_template: 'core/testing/templates/env.example.md',
 };
 // Layers whose files .mhk/version.json versions, in report order.
 // Memory is retired: it ships only the notes that remove its block.
-const versionedLayers = ['rules', 'memory'];
+const versionedLayers = ['rules', 'memory', 'testing'];
 const migrationKinds = ['edit', 'restructure', 'remove', 'flag', 'rerun'];
 // Folders a layer may ship from core/<layer>/; each needs a destination per platform.
 const shippedFolders = { playbooks: 'playbook', migrations: 'migration' };
 const platformFragments = [
-  'rule_loading', 'rule_discovery', 'rule_audit', 'enforcement_claims', 'permission_proposals', 'collect_sources',
+  'rule_loading', 'rule_discovery', 'rule_audit', 'enforcement_claims', 'permission_proposals', 'collect_sources', 'testing_scan',
 ];
 const targets = {
   claude: {
@@ -39,14 +45,16 @@ const targets = {
       rules_add_command: '`/mhk:rules add`',
       rules_rescan_command: '`/mhk:rules rescan`',
       migrate_command: '`/mhk:migrate`',
+      testing_command: '`/mhk:testing`',
+      testing_dir: '.claude/skills',
       platform_key: 'claude',
       cartographer_link: '../agents/repo-cartographer.md',
     },
     // Destination of each core/<layer>/<folder>/.
-    playbooks: { rules: 'playbooks/rules' },
+    playbooks: { rules: 'playbooks/rules', testing: 'playbooks/testing' },
     migrations: { rules: 'migrations/rules', memory: 'migrations/memory' },
     manifest: '.claude-plugin/plugin.json',
-    required: ['commands/rules.md', 'commands/doctor.md', 'commands/migrate.md', 'references/rules-scan.md', 'references/rules-update.md', 'references/rules-add.md', 'references/codex-import.md', 'agents/repo-cartographer.md', 'templates/RULES_TEMPLATE.md'],
+    required: ['commands/rules.md', 'commands/doctor.md', 'commands/migrate.md', 'references/rules-scan.md', 'references/rules-update.md', 'references/rules-add.md', 'references/codex-import.md', 'agents/repo-cartographer.md', 'templates/RULES_TEMPLATE.md', 'commands/testing.md', 'agents/testing-scout.md', 'templates/TESTING_SKILL_TEMPLATE.md', 'templates/TESTING_DATA_TEMPLATE.md', 'templates/TESTING_ENV_TEMPLATE.md'],
   },
   codex: {
     variables: {
@@ -56,13 +64,15 @@ const targets = {
       rules_add_command: '`$mhk-rules add`',
       rules_rescan_command: '`$mhk-rules rescan`',
       migrate_command: '`$mhk-migrate`',
+      testing_command: '`$mhk-testing`',
+      testing_dir: '.agents/skills',
       platform_key: 'codex',
       cartographer_link: '../references/repo-cartographer.md',
     },
-    playbooks: { rules: 'skills/mhk-rules/references/playbooks' },
+    playbooks: { rules: 'skills/mhk-rules/references/playbooks', testing: 'skills/mhk-testing/references/playbooks' },
     migrations: { rules: 'skills/mhk-migrate/references/migrations/rules', memory: 'skills/mhk-migrate/references/migrations/memory' },
     manifest: '.codex-plugin/plugin.json',
-    required: ['skills/mhk-migrate/SKILL.md', 'skills/mhk-migrate/agents/openai.yaml', 'skills/mhk-rules/SKILL.md', 'skills/mhk-rules/agents/openai.yaml', 'skills/mhk-rules/references/scan.md', 'skills/mhk-rules/references/update.md', 'skills/mhk-rules/references/add.md', 'skills/mhk-rules/references/repo-cartographer.md', 'skills/mhk-rules/assets/RULES_TEMPLATE.md', 'skills/mhk-doctor/SKILL.md', 'skills/mhk-doctor/agents/openai.yaml'],
+    required: ['skills/mhk-migrate/SKILL.md', 'skills/mhk-migrate/agents/openai.yaml', 'skills/mhk-rules/SKILL.md', 'skills/mhk-rules/agents/openai.yaml', 'skills/mhk-rules/references/scan.md', 'skills/mhk-rules/references/update.md', 'skills/mhk-rules/references/add.md', 'skills/mhk-rules/references/repo-cartographer.md', 'skills/mhk-rules/assets/RULES_TEMPLATE.md', 'skills/mhk-doctor/SKILL.md', 'skills/mhk-doctor/agents/openai.yaml', 'skills/mhk-testing/SKILL.md', 'skills/mhk-testing/agents/openai.yaml', 'skills/mhk-testing/references/discovery.md', 'skills/mhk-testing/assets/SKILL_TEMPLATE.md', 'skills/mhk-testing/assets/DATA_TEMPLATE.md', 'skills/mhk-testing/assets/ENV_TEMPLATE.md'],
   },
 };
 

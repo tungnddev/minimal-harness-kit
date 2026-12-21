@@ -1,0 +1,28 @@
+---
+description: Generate or update this repo's project testing skill — how Claude writes, runs and reports API, web and mobile tests here, with test-data rules and a values template — from a focused scan. Review before writing.
+argument-hint: "[path]"
+disable-model-invocation: true
+---
+
+`/mhk:testing` owns the **testing layer**: one project skill, `.claude/skills/testing-<project>/`, that Claude loads by itself whenever someone asks it to write, run or plan tests. The skill holds only what an agent can't derive from the code or gets wrong: which test kinds exist and how to run them, how to start the app and log in, how to treat shared test data, what counts as evidence, and the project's traps.
+
+Operate on the repository path in `$ARGUMENTS`, or the current repository when none is given. One repository gets one skill at its root, also in a monorepo. Run only on explicit invocation. Start the app or run tests only in the first run, after the user chooses it in the review.
+
+## Resources
+
+- Playbooks, one per platform: `${CLAUDE_PLUGIN_ROOT}/playbooks/testing/`. Discovery reads the ones that match.
+- Skill template: `${CLAUDE_PLUGIN_ROOT}/templates/TESTING_SKILL_TEMPLATE.md`
+- Data template: `${CLAUDE_PLUGIN_ROOT}/templates/TESTING_DATA_TEMPLATE.md`
+- Values template: `${CLAUDE_PLUGIN_ROOT}/templates/TESTING_ENV_TEMPLATE.md`
+
+Templates show shape, not facts.
+
+## Claude Code specifics
+
+- **Never name the skill `verify`,** even when the user renames it: a project skill named `verify` replaces Claude Code's bundled `/verify`, which then runs it before every commit.
+- **A Codex skill.** If `.agents/skills/*/SKILL.md` holds an mhk testing skill (ending with `<!-- mhk:generated -->`) and `.claude/skills/` has none, ask once before discovery: **Copy and verify the Codex skill (recommended)** or **Fresh scan**. Copying keeps its content, rechecks its paths, commands and requests with targeted reads, and proposes the same files under `.claude/skills/`. Never modify `.agents/`. When both exist, an ordinary rerun converges the Claude skill only.
+- **Personal memory.** Never read native personal memory.
+
+{{> testing_workflow }}
+
+Label the final diffs by file. The owned files and this platform's entry in `.mhk/version.json` are the whole state; no audit log or cache is written into the target repository.

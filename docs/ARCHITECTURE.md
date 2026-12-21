@@ -7,11 +7,12 @@ minimal-harness-kit/
 ├── core/                            # shared, editable source; one folder per layer
 │   ├── shared/
 │   │   ├── root-blocks.md.tmpl      # the rules block in CLAUDE.md / AGENTS.md; the retired memory block
+│   │   ├── fingerprint.md           # stack and commands step, used by rules and testing discovery
 │   │   ├── version-file.md.tmpl     # .mhk/version.json and the pending-note table
 │   │   ├── version-check.md.tmpl    # the check every writing workflow runs first
 │   │   └── local-state.md.tmpl      # .mhk/local.json: this machine's marks
 │   ├── rules/
-│   │   ├── cartographer.md          # neutral discovery method + report contract
+│   │   ├── cartographer.md.tmpl     # neutral discovery method + report contract
 │   │   ├── playbooks/               # backend, frontend, mobile
 │   │   ├── migrations/              # one note per release that changed what the layer writes
 │   │   ├── workflow.md.tmpl         # discovery: verification, rendering, complete-draft audit
@@ -25,21 +26,26 @@ minimal-harness-kit/
 │   │   └── migrations/              # the retired layer ships only the note that removes its block
 │   ├── migrate/
 │   │   └── workflow.md.tmpl         # apply pending notes to owned files, then move the version entry
-│   └── doctor/
-│       └── workflow.md.tmpl         # read-only checklist and report format for both doctors
+│   ├── doctor/
+│   │   └── workflow.md.tmpl         # read-only checklist and report format for both doctors
+│   └── testing/
+│       ├── workflow.md.tmpl         # inventory, ask, draft, audit, cross-check, review, write, first run
+│       ├── discovery.md.tmpl        # what the test scout finds + report contract
+│       ├── playbooks/               # backend (Hurl), frontend (Playwright), mobile (Maestro)
+│       └── templates/               # skill.md.tmpl, data.md.tmpl, env.example.md
 ├── adapters/
 │   ├── claude/
-│   │   ├── package/                # manifest, commands, route references, agent wrapper, templates
-│   │   └── fragments/              # loading, signposts, permission behavior, conversation sources
+│   │   ├── package/                # manifest, commands, route references, agent wrappers, root and testing templates
+│   │   └── fragments/              # loading, signposts, permission behavior, conversation sources, testing subagent
 │   └── codex/
-│       ├── package/                # manifest, skills, route references, import, permissions, templates
-│       └── fragments/              # loading, index rows, permission behavior, conversation sources
+│       ├── package/                # manifest, skills, route references, import, permissions, root and testing templates
+│       └── fragments/              # loading, index rows, permission behavior, conversation sources, inline testing scan
 ├── scripts/
 │   ├── build-plugins.mjs            # deterministic assembly and package validation
 │   └── build-plugins.test.mjs
 ├── plugins/                        # generated, committed, independently installable
-│   ├── claude/                     # .claude-plugin/, commands/, references/, agents/, playbooks/rules/, migrations/{rules,memory}/, templates/
-│   └── codex/                      # .codex-plugin/, skills/mhk-rules/, skills/mhk-migrate/, skills/mhk-doctor/
+│   ├── claude/                     # .claude-plugin/, commands/, references/, agents/, playbooks/{rules,testing}/, migrations/{rules,memory}/, templates/
+│   └── codex/                      # .codex-plugin/, skills/mhk-rules/, skills/mhk-migrate/, skills/mhk-doctor/, skills/mhk-testing/
 ├── .claude-plugin/marketplace.json  # catalog → ./plugins/claude
 ├── .agents/plugins/marketplace.json # catalog → ./plugins/codex
 └── cli/                            # consumer CLI placeholder
@@ -91,11 +97,21 @@ The memory layer was retired in 0.4.0. It stays a versioned layer only to ship `
 
 Plugin assembly happens in this repository. Discovery, review, and harness generation happen later in a consumer repository when the user invokes a command or skill. This build does not synchronize a consumer's Claude and Codex harnesses; their current ownership and migration boundaries remain in their workflows.
 
+## Testing
+
+`/mhk:testing` and `$mhk-testing` share `core/testing/workflow.md.tmpl`. The result is one project skill in the host's native skill folder: `.claude/skills/testing-<project>/` on Claude, `.agents/skills/testing-<project>/` on Codex. Both hosts load it by its description when someone asks for tests, so it needs no root-file block and works without mhk installed. Only `SKILL.md` and `data.md` carry `<!-- mhk:generated -->`, and reruns find the skill by that marker. `.env.example`, `.gitignore` lines, a missing test setup and its shared helpers are written once with approval and then belong to the project. A test request has one home per tool: a helper where the tool can share code, with `data.md` naming the helper, and `data.md` itself for Hurl. Values files are filled by the user from `.env.example`; neither workflow asks for a value. The testing layer is versioned like rules: both entry points run the shared version check, the skill counts as one of a platform's mhk files, and a release that changes the skill's shape ships a note in `core/testing/migrations/`, with a destination per platform in the build.
+
+Discovery follows `core/testing/discovery.md.tmpl`, which starts with the same fingerprint step as the rules cartographer (`core/shared/fingerprint.md`). On Claude it runs in the read-only `testing-scout` subagent; on Codex it runs inline from a reference. The adapters differ only in that step, the skill folder, Claude's ban on a skill named `verify` (it would replace the bundled `/verify`), and the offer to copy the other platform's skill instead of rescanning.
+
+Playbooks are one file per platform with the same sections (Applies when, Ask, Start/stop, Design, Run, Evidence, Tool notes, Setup if missing); each carries its default tool's notes. The method shared by every kind lives in the skill template. Package files can't contain double braces, so playbooks name tool variables such as Hurl's `run` in words.
+
+A target is the environment where the services a repository calls but doesn't contain run: another repository's backend, an auth or notification service, a managed service. A repository that calls none has one target, local; an app whose state lives only on the device or in the browser has none. One that calls any, whether a mobile app, a frontend or a backend, is a client repository: one target per environment its build or config can select, each with its own `<tests>/.env.<target>`; production is never one, and cases that need a service with no other environment are not covered. Its skill starts only its own app, never a service on a target, and what it can't do itself (another role's action, a login another service issues) goes through that service's API. The workflow's one exception to working in a single repository is a read-only read of each repository the user names, for those requests; the generated files name no path to it.
+
 ## Doctor
 
-Both platforms use `core/doctor/workflow.md.tmpl` to inspect setup health without writes or discovery. The shared checks cover the rules block and owned topics (including conflict markers), routing, scope and pointer existence, named scripts, a leftover `.mhk/memory/`, and Git sharing, including a tracked `.mhk/local.json`. Pointer targets are checked for existence rather than opened for content verification; commands are never executed.
+Both platforms use `core/doctor/workflow.md.tmpl` to inspect setup health without writes or discovery. The shared checks cover the rules block and owned topics (including conflict markers), routing, scope and pointer existence, named scripts, a leftover `.mhk/memory/`, the testing skill (pointers, value names, ignore lines), and Git sharing, including a tracked `.mhk/local.json`. Pointer targets are checked for existence rather than opened for content verification; commands are never executed.
 
-The report orders Version, Rules, Sharing, then the other platform when detected. It distinguishes errors, warnings, and information, and routes repairs to the owning workflow or a manual action. A missing layer and rule age are informational; the age of the last update is never reported. Adapters add platform-specific loading and configuration checks: Claude checks signposts and settings, while Codex checks overrides and never reads personal memory. Neither doctor validates native enforcement or the truth of guidance.
+The report orders Version, Rules, Testing, Sharing, then the other platform when detected. Testing checks never open a values file: they compare its variable names with `.env.example` and check that values and evidence are ignored by Git. It distinguishes errors, warnings, and information, and routes repairs to the owning workflow or a manual action. A missing layer and rule age are informational; the age of the last update is never reported. Adapters add platform-specific loading and configuration checks: Claude checks signposts and settings and flags a project skill named `verify`, while Codex checks overrides and the testing skill's implicit loading, and never reads personal memory. Neither doctor validates native enforcement or the truth of guidance.
 
 ## Maintainer workflow
 

@@ -3,8 +3,8 @@
 It brings this platform's existing mhk files up to the format of the installed mhk, {{version}}, by applying the migration notes released since they were last migrated. Then it records {{version}} in `.mhk/version.json`. It is the fast path after updating mhk:
 
 - It never scans the code, never invokes a discovery subagent, and never runs builds, tests, installs or generators. A note item may ask for a targeted read of a file or pattern it names; a note that needs new evidence names the command to rerun instead.
-- It changes only mhk-owned text: the mhk blocks in `{{root_file}}` and the owned topics in `{{rules_dir}}/`. Unlike the other workflows, it may edit every mhk block of this platform, but only as a note directs. Text outside mhk-owned files is reported, never edited.
-- It never sets up a layer that isn't there: {{rules_command}} sets up rules, and the doctor lists what is not set up. Converting an older form of a layer that is there is a migration, not a setup.
+- It changes only mhk-owned text: the mhk blocks in `{{root_file}}`, the owned topics in `{{rules_dir}}/`, and the owned testing skill in `{{testing_dir}}/`. Unlike the other workflows, it may edit every mhk block of this platform, but only as a note directs. Text outside mhk-owned files is reported, never edited.
+- It never sets up a layer that isn't there: {{rules_command}} sets up rules, {{testing_command}} sets up testing, and the doctor lists what is not set up. Converting an older form of a layer that is there is a migration, not a setup.
 - It changes only this platform's files and this platform's entry in `.mhk/version.json`.
 
 {{> root_blocks }}
@@ -13,7 +13,7 @@ It brings this platform's existing mhk files up to the format of the installed m
 
 ## 1. Inventory
 
-Read `{{root_file}}`, the owned topics in `{{rules_dir}}/`, and `.mhk/version.json`. Find each layer's files by their markers, current or older. Stop and ask the user to fix it by hand when a marker pair is duplicated, mixed or unmatched, when `.mhk/version.json` isn't valid JSON, or when this platform's entry isn't a version.
+Read `{{root_file}}`, the owned topics in `{{rules_dir}}/`, the owned testing skill and its `data.md` in `{{testing_dir}}/`, and `.mhk/version.json`. Find each layer's files by their markers, current or older. Stop and ask the user to fix it by hand when a marker pair is duplicated, mixed or unmatched, when two testing skills carry the marker, when `.mhk/version.json` isn't valid JSON, or when this platform's entry isn't a version.
 
 ## 2. Pick the notes
 
@@ -21,7 +21,7 @@ Read `{{root_file}}`, the owned topics in `{{rules_dir}}/`, and `.mhk/version.js
 - The entry is newer than {{version}}: stop. A newer mhk wrote these files; update mhk first.
 - Otherwise, for each layer that has files, take its pending notes, oldest first. With no entry, every note is pending. Notes describe the older shape, so files already in the current shape match nothing.
 - Nothing pending and the entry is {{version}}: report that the files are up to date, and write nothing.
-- Nothing pending and the entry is older: the only change is the entry.
+- Nothing pending and the entry is older or missing: the only change is the entry.
 
 ## 3. Draft
 
@@ -51,4 +51,4 @@ Allow approval or rejection per file. A rejected change and an unanswered flag b
 
 ## 5. Write and read back
 
-Write only the approved files. Then set this platform's entry to {{version}}, keeping the other platform's entry, and create `.mhk/version.json` if it is missing. Read each file back against the approved content, and check that every block's markers are single, current and well-formed, and that every owned topic ends with the exact `<!-- mhk:generated -->`. Report mismatches instead of silently changing approved content. Never commit.
+Write only the approved files. Then set this platform's entry to {{version}}, keeping the other platform's entry, and create `.mhk/version.json` if it is missing. Read each file back against the approved content, and check that every block's markers are single, current and well-formed, and that every owned topic and testing-skill file ends with the exact `<!-- mhk:generated -->`. Report mismatches instead of silently changing approved content. Never commit.
