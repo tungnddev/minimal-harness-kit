@@ -15,7 +15,8 @@ Run `/mhk:testing` in Claude Code or `$mhk-testing` in Codex, once per repositor
 | `<tests>/.env.example` | committed | Names of the values tests need |
 | `<tests>/.env`, or one `<tests>/.env.<target>` per target | gitignored | The values. You fill them |
 | Test setup, shared helpers and a smoke flow, only when missing | committed | Ordinary project files once approved |
-| `.evidence/<feature>_<time>/` | gitignored | What each run leaves: screenshots, small text proofs and `REPORT.md` |
+| Test support in the app, only when you approve it on its own | committed | Product code: in development only, a capture that stores what can't be undone (messages, payments, legal records) instead of sending it, read by a test hook, and fakes that answer paid calls with an answer the test sets, proposed by the skill when a test first needs one |
+| `.evidence/<time>_<feature>/` | gitignored | What each run leaves: screenshots, small text proofs and `REPORT.md`. The 2 newest runs of each feature are kept |
 
 `<tests>` is the project's own tests folder, or `e2e/` when it has none. A rerun finds the skill by its `<!-- mhk:generated -->` marker, keeps the lines you and your agent added, and proposes a change only with evidence.
 
@@ -33,13 +34,13 @@ Ask in ordinary words. The skill loads by its description, also for a teammate w
 
 Each case in `REPORT.md` is **pass**, **fail**, **blocked** (a prerequisite stopped it) or **inconclusive** (it ran but couldn't show the result). "Manual checks" lists the steps left for a person, and "Not checked" lists what a change check left out.
 
-Writing tests is the slow part, at about ten minutes for a feature in trials. Rerunning API and web tests takes seconds, plus about a minute for the report; mobile flows are slower.
+Writing tests is the slow part: in real use, an agreed case list became a report in 2 to 9 minutes, the tests written and run. Rerunning API and web tests takes seconds, plus about a minute for the report; mobile flows are slower.
 
 ## Decisions and reasons
 
 | Topic | Decision | Why |
 | --- | --- | --- |
-| Trigger | Tests run only when you ask: no root-file line, hook or CI step | In trials the skill's description was enough to load it from natural prompts |
+| Trigger | Tests run only when you ask: no root-file line, hook or CI step. The description names "verify or test a change" and says that "verify the diff" means running it | The description loads the skill from natural prompts. Without the "verify" wording, "verify the diff" loaded nothing and the agent only read the code |
 | Skill name | `testing-<project>`, one skill at the repository root, never `verify` | The project part avoids clashes in sessions with several repositories. A skill in a subfolder loads only after the agent touches a file there. A project skill named `verify` replaces Claude Code's bundled one |
 | What the prompts hold | Limits, the report's shape and project facts. How to test is left to the model unless a run showed it getting that wrong | A fixed method goes stale as models improve |
 | Expected values | From the requirement, never from the code; a disagreement is reported | Reading them from the code hides the bug. In a trial this showed a date that differed from the requirement |
@@ -50,12 +51,54 @@ Writing tests is the slow part, at about ten minutes for a feature in trials. Re
 | Unique data | A `run` number passed on the command line, eight digits with no leading zero | Told only "use unique values", the agent wrote fixed ones. Hurl drops a leading zero |
 | Action under test | Through the UI; everything around it through the API | Told only "prepare state through the API", the agent also replaced the submit it was meant to test |
 | Reading results | The page, API, file or device first; a read-only database query last, marked in the report | A database read can pass while a person sees nothing |
-| Smoke flow | The main entity only, never a feature. An app whose backend is elsewhere also creates one record | Only a create found in the app proves that the app and the API reach the same backend. When a test fails for no clear reason, the smoke flow tells a broken setup from a broken feature |
+| Smoke flow | The main entity only, never a feature. An app whose backend is elsewhere also creates one record. It runs at setup and when a test fails for no clear reason, never as part of a check; each test file checks its own identities | Only a create found in the app proves that the app and the API reach the same backend. When a test fails for no clear reason, the smoke flow tells a broken setup from a broken feature. Run every round, it only repeated what it sets off |
 | Passing without evidence | Counts as a failure in the first run | Flows once passed while no screenshot reached the run folder |
 | Failing reruns | Moved selector: update the test. Requested behaviour change: update the case and name the request. Anything else: a regression, test unchanged | Without this, the agent can report intended behaviour as a bug, or edit the expectation and hide a regression |
 | State recipes | Written when a test first needs the state, after asking about unsure steps; the setup writes none | The setup can't know which states features will need, and a recipe drafted then would be a guess that never ran |
-| Production | Never a target. Cases that need a service with no other environment are not covered; no mocks for now | |
-| Change checks and code review | They complement each other. A finding needs a failing run | Timing, failures midway and conventions stay with review |
+| Production | Never a target. A service with no other environment is captured or faked in development when you chose that; otherwise its cases are not covered | |
+| Change checks and code review | They complement each other. A finding needs a failing run. The verdict names what passed, never "the change works" | Timing, failures midway and conventions stay with review. Reviews after passing checks still found real issues |
+| Evidence names | `<yyyy-mm-dd_HHmm>_<feature>`, the 2 newest per feature kept | The newest run sorts last, and running one feature never deletes another's only record |
+| Screens | Screenshots are opened before a case is called a pass | A passing assert can sit next to an error on screen |
+| Test hooks | The project's test hooks, or development-only endpoints you approve, over tests that connect to the database | Tests that held database settings broke on them and on field names; endpoints using the app's own connections didn't |
+| Outside effects | What can't be undone (messages, charges and payouts, legal records, orders placed with partners) uses the provider's test mode or is captured in development and read by a test hook. The setup builds the capture when creating the main entity sets one off, and the smoke flow proves it; an effect only some features set off gets it before the first test that would. A charge, payout or legal record never runs without one of them. Calls paid per use (identity checks, maps, AI) answer from a development fake whose answers are copied from a real response, built when a test first needs it, or run within a limit. Data other people read (analytics, a shared bucket) goes to a development resource or is turned off. Otherwise turned off, or left on | Setup already finds what creating the main entity sets off, and every test creates one, so waiting only moves the build into a feature. Turned off, a message to the wrong person goes unseen. Messages are one case of many: payments, legal records, paid lookups and shared data carry the same risk or cost. Capture and fakes sit in the app's own development mode at the one function each effect goes through, not in a mock server. A fake lets a test choose a fail answer the real service can't give on demand; copied from a real response, it drifts less from the service. In the browser, a third-party request the test doesn't check may be stubbed with `page.route`, as Playwright recommends; the app's own API never is. This replaces the 0.5.0 "no mocks for now" |
+| Jobs | Kept out of the way without product code where config allows: a separate worker left unstarted, the setting that turns them off, or their own job storage, new for each run. Otherwise they run, and the skill says what runs at start and when. A job under test: its work on the test's own records (twice: nothing changes the second time), its calling read from what the runner registers, and one run through the runner after asking, only when the job or its registration changed. A switch is product code, proposed only when a test is disturbed | In-process runners rarely have a switch, so turning them off at setup would mean product code no feature asked for. A job harms only through what it sets off and writes, which the capture and `data.md` already govern. A second instance on shared job storage takes the developer's jobs, and a start can catch up on missed runs. Queue frameworks agree: an end-to-end test runs the real job and fakes only what it calls; testing work and calling apart avoids a run per test, and the one runner run catches what only the runner builds |
+| Warnings before approval | What reaches beyond the test's own records (product code, a message or charge to someone, a write to records others use, a job over every due record) comes first, under its own heading, with the safe alternative, and gets its own yes | Reviews are usually approved in one tap. The model often warns on its own, but not reliably: a run that would notify every user of one role sat as a plain bullet next to the build step |
+
+## What real use changed in 0.5.1
+
+0.5.1 comes from the first two weeks of real use: one backend with an admin web and one mobile app, about ten features and changes.
+
+What held up:
+- An agreed case list became a report in 2 to 9 minutes.
+- No test was weakened to make it pass.
+- The agent started and stopped its own instance.
+- The "Not checked" lists were honest.
+- Runs found real product bugs, which a person then confirmed.
+- Confirming the cases first let the person redirect the work before any test was written.
+
+What went wrong, why 0.5.0 did it, and the fix:
+
+| Seen in use | Why 0.5.0 did it | Fix in 0.5.1 |
+| --- | --- | --- |
+| "Verify the diff" loaded no skill, and the agent only read the code. A reworded description loaded every time | The description said "check a change with tests". "Verify" alone reads as code review | The description says "verify or test a change", that "verify the diff" means running it against the app, and that the skill isn't for code review |
+| The newest run was hard to find among the folders | Names started with the feature, so the agent could find a feature's previous run and show its screens side by side | Names start with the time: `.evidence/<yyyy-mm-dd_HHmm>_<feature>/`. A feature's runs are still found with `*_<feature>` |
+| Showing each screen next to the previous run's was done once in about eight reruns | The line was written before any rerun existed | Cut |
+| Pruning deleted a feature's only run record when other features ran | One limit across all features: the 10 newest folders | The 2 newest folders per feature; a run prunes only its own feature |
+| The smoke flow ran in almost every check and in every round after a fix, repeating whatever its create sets off | The API identity check lived only at the top of the smoke file, since Hurl can't share requests. The skill said to check identities before the first run, and "rerun every file that calls a changed route" matched the smoke flow's login | Each test file checks its own identities. The smoke flow runs only when a test fails for no clear reason, or when a change touches login or the identity check. After a fix, only the files that failed and those that call what the fix changed rerun |
+| Code reviews after passing checks still found real issues. Half were a limit only the screen enforced, such as a locked field or a link the upload never makes, or another route or message returning what a new permission guards | Normal depth left awkward inputs and other callers to deep, and nothing said the API must hold what the screen holds | Two more must-checks at normal depth: send the screen's limits through the API, and check every route and message that returns what a changed permission guards |
+| A run reported "the change works", and a review then found three issues | Nothing said how to word the verdict | The verdict names what passed ("the 9 agreed cases pass"), and "Not checked" names what the depth left out |
+| A run was marked pass while its screenshot showed a raw error popup. A person, not the agent, spotted a wrong price on screen | Asserts checked elements, and nothing said to look at the picture | Screenshots are opened before a case is called a pass |
+| Checks run right after writing code stayed in the run folder and were lost when it was deleted | "Leave a one-off check in the run folder" left "one-off" to judgement | A "What to save" section: lasting cases go to the kind's file, and only checks tied to something temporary stay in the run folder. The report lists both |
+| Tests that connected to the database broke on connection settings and field names, and a wrong diagnosis blocked one run. Development-only test endpoints using the app's own connections made the whole flow run | The design preferred reaching the store directly and treated an app hook as the exception | The backend playbook prefers the project's test hooks. With none, it proposes development-only endpoints as product code you approve |
+| Tests sent pushes to real devices registered in the development database. To stop them, the agent patched a temporary copy of the build | The setup found what creating the main entity sets off and asked only whether tests may do it | The setup asks about everything the server sets off outside itself, by kind, and recommends capturing what can't be undone in development, read by a test hook. When creating the main entity sets one off, the capture is built during setup as its own product-code diff, and the smoke flow proves it. Otherwise it is proposed before the first test that would. Paid calls get a development fake, and shared data a development resource |
+| A test instance ran the app's recurring jobs on the shared database: a start could catch up on missed runs and complete every due record, money included | Discovery noted only how to run a job now, and nothing said to turn jobs off | Jobs stay out of the way through config where it allows (their own job storage, new for each run), with no product code at setup; otherwise the skill says what runs at start and when. A job test checks its work and its calling apart, and runs it through the runner once, after asking |
+| A review listed a run that would add a notification for every user of one role as a plain bullet next to "build the app" | Only "state what the smoke flow writes and sets off", with no shape | A **Before you approve** block, apart from the files, for product code and anything reaching beyond the test's own records, each with its own yes. The skill does the same before such a run |
+| A new recipe left the skill line saying the state couldn't be reached. Files the app exported stayed in the repository | No line asked for either | Adding a recipe, helper or hook updates the lines it replaces. A run deletes the files it created outside `.evidence/` |
+| A test found its record by list position, and leftovers from earlier runs pushed the record to the next page | Nothing said how to find a record | The frontend playbook finds a created record by its tag, through search or filter |
+| Mobile `run.sh` kept a `_99-failure.png` on a passing run with a skipped optional tap. An unquoted value with spaces ran as a command | It copied every failure capture whatever the exit status, and it read the values file as shell | It copies captures only for a failed run and reads `KEY=value` lines as text. The migration note flags copies from 0.5.0; it never edits them |
+| The first iOS run failed on a selector | The playbook offered a Flutter `Key`, untried; [Maestro sees only `Semantics` identifiers](https://docs.maestro.dev/platform-support/flutter) | It names the `Semantics` identifier. The smoke flow then passed on an iOS simulator |
+
+`/mhk:migrate` (`$mhk-migrate`) brings an existing skill's method lines up to date. The new setup questions come with an optional `/mhk:testing` rerun.
 
 ## Playbooks
 
@@ -75,7 +118,7 @@ mhk ships one playbook per platform in `core/testing/playbooks/`, read only at g
 | --- | --- | --- |
 | `backend.md` | Hurl | Run in trials |
 | `frontend.md` | Playwright | Run in trials, on desktop |
-| `mobile.md` | Maestro | Run on an Android emulator. iOS and the notes its header lists are not run yet |
+| `mobile.md` | Maestro | Run on an Android emulator; the smoke flow also on an iOS simulator. Feature flows on iOS and the notes its header lists are not run yet |
 
 A tool the project already uses wins over the default: discovery answers the same sections from its config, and the review marks those lines as not trial-tested.
 
@@ -96,12 +139,12 @@ A step no tool can take doesn't stop a case: the agent prepares everything befor
 
 | Step | Now | Possible route |
 | --- | --- | --- |
-| A push the backend sent or skipped | The record the code writes, read from the database | An API or log line the project adds |
+| A push the backend sent or skipped | The captured message, through the test hook; without a capture, the record the code writes, read from the database | |
 | Push arrival | Android: `adb shell dumpsys notification`. iOS: delivery to a simulator. Neither run yet | A device farm for behaviour on real phones |
 | The payload sent to a push service | Manual, on a phone | The service's dry run, such as FCM `validate_only` |
 | A camera or OCR step | The gallery when the app allows it, not run yet; otherwise manual | An image in the emulator's virtual camera scene |
 | A printer or card reader | Manual | The device SDK's preview or a fake printer |
-| A service with no test environment | Not covered; manual where a person can do it | Recorded responses or a fake service, which would reopen "no mocks" |
+| A service with no test environment | Captured when it can't be undone, a development fake when it is paid per use, if you chose them; otherwise not covered, manual where a person can do it | Recorded responses |
 | Code that runs only in production | Not checked | A development switch the project adds |
 | A state that needs time to pass | Times moved on a record the test created | A clock with a test offset in the project's code |
 | A screen that reads the device's own time | Manual | |
@@ -129,7 +172,7 @@ See also Mark Seemann on [test-double clocks](https://blog.ploeh.dk/2022/06/27/t
 
 ## Next
 
-- iOS simulators, extra devices and the mobile notes not run yet.
+- Feature flows on iOS simulators, extra devices and the mobile notes not run yet.
 - Reruns of client-repository skills, and runs on a shared target.
 - Cutting the provisional lines that trials never show firing ([GENERATION_EVAL.md](GENERATION_EVAL.md) lists them).
 - Only if needed: runs across several repositories, screenshot comparison once a feature has more than about ten screens, an automatic trigger ([NEXT_PHASE.md](NEXT_PHASE.md)), and a dedicated test database.

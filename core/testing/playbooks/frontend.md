@@ -41,6 +41,9 @@ The repository serves a browser UI: a single-page app, or server-rendered pages 
 - A wrong state: change it through `request` after the page has loaded, then act. A double submit: `dblclick`, or the same `request` twice inside `Promise.all`.
 - An export: take the file from the `download` event, or fetch the URL the API returns, and check its column titles and one known row. An xlsx file needs `exceljs` in the tests' dev dependencies: ask before adding it.
 - Unique values in specs come from `Date.now()`.
+- A payment form or captcha in the page: its test mode (test cards, test keys) or the development switch, never the live one; with neither, it is a manual check.
+- A third-party request the test doesn't check (analytics, map tiles, a chat widget): the development switch, or stub it with `page.route`. Never stub the app's own API.
+- Find a record the test created by its tag, with the page's search or filter, never by its row or page: leftover records move it.
 - Never change `outputDir` or the reporter.
 
 ## Setup if missing
@@ -73,12 +76,12 @@ The repository serves a browser UI: a single-page app, or server-rendered pages 
   }
 
   // Call once per spec file, at the top level. Files go to EVIDENCE_DIR from the run command,
-  // or to .evidence/<feature>_<time>/ for a manual run; each failing test leaves a numbered screenshot.
+  // or to .evidence/<time>_<feature>/ for a manual run; each failing test leaves a numbered screenshot.
   export function evidence(feature: string, prefix: string) {
     const p = (n: number) => String(n).padStart(2, '0');
     const d = new Date();
     const time = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
-    const dir = process.env.EVIDENCE_DIR ?? path.join(repoRoot(), '.evidence', `${feature}_${time}`);
+    const dir = process.env.EVIDENCE_DIR ?? path.join(repoRoot(), '.evidence', `${time}_${feature}`);
     fs.mkdirSync(dir, { recursive: true });
     const device = () => (test.info().project.name === 'chromium' ? '' : `@${test.info().project.name}`);
 

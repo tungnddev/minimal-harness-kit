@@ -2,6 +2,21 @@
 
 Each release raises the plugin version. Claude Code and Codex download a new copy only when it changes; see [updating](docs/INSTALL.md#updating).
 
+## 0.5.1 — 2026-12-23
+
+Changes from the first weeks of real use; [TESTING.md](docs/TESTING.md#what-real-use-changed-in-051) lists what each one fixes and why 0.5.0 did it. Run `/mhk:migrate` (`$mhk-migrate`) to bring an existing testing skill up to date. It reports the project files copied from 0.5.0 that need a fix without editing them. An optional `/mhk:testing` rerun adds the new setup questions.
+
+- **"Verify the diff" loads the skill.** The description says "verify or test a change", what "verify the diff" means, and that the skill isn't for code review.
+- **Evidence you can find.** Run folders are named `.evidence/<time>_<feature>/`, so the newest sorts last; folders with the old names stay until you delete them. Each feature keeps its 2 newest runs, and running one feature no longer deletes another's only record. The rarely used side-by-side screens are gone.
+- **Smoke flow only when needed.** Each test file checks its own identities. The smoke flow runs only when a test fails for no clear reason, not in every check and round. After a fix, only the files that failed and those that call what it changed rerun.
+- **Checks closer to what review finds.** Normal depth also sends the screen's limits through the API, and checks every route and message that returns what a changed permission guards. The verdict names what passed, never "the change works".
+- **Look before passing, and save what lasts.** Screenshots are opened before a case is called a pass. A "What to save" section keeps lasting cases in the test files, and the report lists what was saved. A run deletes files it created in the repository.
+- **Backend: test hooks and outside effects.** The playbook prefers the project's test hooks, or development-only endpoints you approve, over tests that connect to the database. The setup asks how tests handle each thing the server sets off outside itself. What can't be undone (messages, payments, legal records) uses the provider's test mode or is captured in development and read through a test hook; a charge, payout or legal record never runs without one of them. Calls paid per use can answer from a development fake, which the skill proposes when a test first needs one, and data other people read goes to a development resource. When creating the main record sets off such an effect, the setup proposes the capture as its own product-code diff, and the smoke flow proves it.
+- **Jobs out of the way, without product code at setup.** Where config allows, the test instance leaves a separate worker unstarted, passes the setting that turns jobs off, or gives them their own job storage, new for each run, so it neither takes the developer's jobs nor catches up on missed runs. Otherwise the skill says what runs at start and when. A job test checks the job's work and its calling apart, and runs it through the runner once, after asking, only when the job or its registration changed.
+- **Warnings before approval.** Product code and anything reaching beyond the test's own records (a message or charge to someone, a write to records others use, a job over every due record) come first, under their own heading with the safe alternative, and get their own yes, in the setup review and in the skill.
+- **Browser and device inputs.** The web playbook uses test modes for payment forms and captcha, and may stub third-party requests a test doesn't check with `page.route`, never the app's own API. A development fake's answers are copied from a real response. The mobile playbook covers location, biometrics, in-app purchases and a lost connection through emulator controls and store test accounts, not run yet.
+- **Mobile fixes.** `run.sh` keeps no failure screenshot on a passing run, and reads values with spaces. Selectors name Flutter's `Semantics` identifier, since Maestro can't see a `Key`. The smoke flow has passed on an iOS simulator.
+
 ## 0.5.0 — 2026-12-21
 
 No migration note: repositories migrated to 0.4.x need nothing. Running `/mhk:migrate` (`$mhk-migrate`) only moves the version entry to 0.5.0, and doctor reports that as information, not a warning. To add testing to a repository, run `/mhk:testing` (Claude Code) or `$mhk-testing` (Codex).

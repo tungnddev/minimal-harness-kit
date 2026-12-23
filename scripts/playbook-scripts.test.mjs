@@ -20,7 +20,8 @@ async function playbookBlock(file, lang) {
 
 // Stands in for Maestro 2.11: records its arguments; writes what Maestro writes into --test-output-dir
 // (a checkpoint screenshot, a failing step's capture named after the step, and a commands.json holding
-// a typed password); echoes the typed text, a script error and its Java stack trace; and fails.
+// a typed password); echoes the typed text, a script error and its Java stack trace; and fails, or exits
+// with STUB_EXIT (a passing run whose skipped optional step still left a capture).
 const maestroStub = `#!/usr/bin/env bash
 printf '%s\\n' "$@" > "$STUB_ARGS"
 out=
@@ -39,7 +40,7 @@ echo 'Tap on "Login"'
 echo 'maestro.js.JsEvaluationException: Error: Identity check failed: driver documents_ok'
 printf '\\tat maestro.cli.runner.TestRunner.runSingle(TestRunner.kt:72)\\n'
 printf '    at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)\\n'
-exit 3
+exit "\${STUB_EXIT-3}"
 `;
 
 async function runScript(env = {}, values = 'e2e/.env.dev') {
@@ -49,8 +50,9 @@ async function runScript(env = {}, values = 'e2e/.env.dev') {
   await mkdir(path.join(repo, 'e2e', 'mobile'), { recursive: true });
   await mkdir(bin);
   await writeFile(path.join(repo, 'e2e', 'mobile', 'run.sh'), await playbookBlock('core/testing/playbooks/mobile.md', 'bash'));
-  await writeFile(path.join(repo, 'e2e', '.env.example'), 'BASE_URL=\nDRIVER_PHONE=\nDRIVER_PASSWORD=\nUNSET_NAME=\n');
-  await writeFile(path.join(repo, 'e2e', '.env.dev'), "BASE_URL=http://localhost:5199\nDRIVER_PHONE='0900000000'\nDRIVER_PASSWORD='secret123 &x'\n");
+  await writeFile(path.join(repo, 'e2e', '.env.example'), 'BASE_URL=\nDRIVER_PHONE=\nDRIVER_PASSWORD=\nDRIVER_NAME=\nUNSET_NAME=\n');
+  // Quoted and unquoted values, one with spaces and a $ that the shell would expand; a comment line.
+  await writeFile(path.join(repo, 'e2e', '.env.dev'), "# test values\nBASE_URL=http://localhost:5199\nDRIVER_PHONE=\"0900000000\"\nDRIVER_PASSWORD='secret123 &x'\nDRIVER_NAME=Auto Test $HOME\n");
   await writeFile(path.join(repo, 'e2e', '.env'), "BASE_URL=http://localhost:5100\n");
   await writeFile(path.join(bin, 'maestro'), maestroStub);
   await chmod(path.join(bin, 'maestro'), 0o755);
@@ -81,7 +83,7 @@ test('mobile run.sh keeps typed values out of the console and the disk, and copi
 
     assert.deepEqual(args.slice(0, 3), ['--device', 'emulator-5554', 'test']);
     const passed = args.flatMap((arg, i) => (args[i - 1] === '-e' ? [arg] : []));
-    for (const value of ['BASE_URL=http://localhost:5199', 'DRIVER_PHONE=0900000000', 'DRIVER_PASSWORD=secret123 &x', 'UNSET_NAME=']) {
+    for (const value of ['BASE_URL=http://localhost:5199', 'DRIVER_PHONE=0900000000', 'DRIVER_PASSWORD=secret123 &x', 'DRIVER_NAME=Auto Test $HOME', 'UNSET_NAME=']) {
       assert.ok(passed.includes(value), `every name in .env.example is passed: ${value.split('=')[0]}`);
     }
     assert.ok(passed.some(arg => /^RUN=[1-9]\d{7}$/.test(arg)), 'RUN is 8 digits with no leading zero');
@@ -99,6 +101,17 @@ test('mobile run.sh reads the values file it is given, passes no device when DEV
     assert.ok(args.includes('BASE_URL=http://localhost:5100'), 'a repository serving its own backend passes <tests>/.env');
     assert.ok(!args.includes('--device'));
     assert.deepEqual((await readdir(path.join(repo, '.evidence', 'smoke_run'))).sort(), ['smoke_01-home.png', 'smoke_99-failure-2.png', 'smoke_99-failure.png']);
+  } finally {
+    await rm(work, { recursive: true, force: true });
+    await rm(outputFolder, { recursive: true, force: true });
+  }
+});
+
+test('mobile run.sh keeps no failure capture when the run passes', { skip: !hasBash && 'bash is not available' }, async () => {
+  const { work, repo, outputFolder, result } = await runScript({ STUB_EXIT: '0' });
+  try {
+    assert.equal(result.status, 0);
+    assert.deepEqual(await readdir(path.join(repo, '.evidence', 'smoke_run')), ['smoke_01-home.png'], 'a skipped optional step leaves no failure screenshot');
   } finally {
     await rm(work, { recursive: true, force: true });
     await rm(outputFolder, { recursive: true, force: true });

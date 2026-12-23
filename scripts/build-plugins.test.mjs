@@ -142,7 +142,7 @@ test('packages retain host entry points and render only their own rule behavior'
   }
   assert.equal(claude.get('migrations/rules/0.3.0.md').includes('CLAUDE.md'), true);
   assert.equal(codex.get('skills/mhk-migrate/references/migrations/rules/0.3.0.md').includes('AGENTS.md'), true);
-  assert.match(migration_notes, /\| rules \| 0\.3\.0, 0\.3\.2, 0\.4\.0 \|\n\| memory \| 0\.4\.0 \|\n\| testing \| none \|/);
+  assert.match(migration_notes, /\| rules \| 0\.3\.0, 0\.3\.2, 0\.4\.0 \|\n\| memory \| 0\.4\.0 \|\n\| testing \| 0\.5\.1 \|/);
   // The rules block's one fixed section reaches both root templates, both add references and the 0.3.2 note.
   for (const [files, names, command] of [
     [claude, ['templates/CLAUDE_TEMPLATE.md', 'references/rules-add.md', 'migrations/rules/0.3.2.md'], '`/mhk:rules add`'],
@@ -205,7 +205,7 @@ test('packages retain host entry points and render only their own rule behavior'
     [codex.get('skills/mhk-testing/assets/SKILL_TEMPLATE.md'), codex.get('skills/mhk-testing/assets/DATA_TEMPLATE.md'), '.agents/skills'],
   ]) {
     assert.ok(skill.includes(`\`${directory}/testing-<project>/SKILL.md\``));
-    assert.match(skill, /\nname: testing-<project>\ndescription: Write, generate, update, run or plan tests[^\n]*Use whenever asked to test a feature, create test cases, or check a change with tests\.\n/);
+    assert.match(skill, /\nname: testing-<project>\ndescription: Write, generate, update, run or plan tests[^\n]*Use whenever asked to test a feature, create test cases, or verify or test a change \(uncommitted diff, commit, branch, PR\) — "verify the diff" means run it against the app, not only read it\. Not for code review or docs-only changes\.\n/);
     assert.match(skill, /<!-- mhk:generated -->\n```\n$/);
     assert.match(data, /<!-- mhk:generated -->\n```\n$/);
     assert.doesNotMatch(skill + data, /\bmhk:testing|\$mhk-testing/);
@@ -325,7 +325,7 @@ test('every layer migrations folder needs a destination on each platform', async
   for (const directory of ['core', 'adapters', 'package.json']) {
     await cp(path.join(repositoryRoot, directory), path.join(root, directory), { recursive: true });
   }
-  await mkdir(path.join(root, 'core/testing/migrations'), { recursive: true });
-  await writeFile(path.join(root, 'core/testing/migrations/0.3.0.md'), '# Testing\n\n## Item\nKind: edit\n');
-  await assert.rejects(assemblePlugins(root), /core\/testing\/migrations has no migration destination/);
+  await mkdir(path.join(root, 'core/doctor/migrations'), { recursive: true });
+  await writeFile(path.join(root, 'core/doctor/migrations/0.3.0.md'), '# Doctor\n\n## Item\nKind: edit\n');
+  await assert.rejects(assemblePlugins(root), /core\/doctor\/migrations has no migration destination/);
 });

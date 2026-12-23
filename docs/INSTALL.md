@@ -8,7 +8,7 @@
 | Optional native restrictions | Append-only `permissions.deny` proposals in `.claude/settings.json` | Separately validated proposals in `.codex/config.toml` |
 | Decision records, from the first one you accept | `docs/decisions/` (or the repository's existing `docs/adr/`, `doc/adr/`) | The same folder |
 | Testing | `.claude/skills/testing-<project>/` (`SKILL.md`, `data.md`) | `.agents/skills/testing-<project>/` (the same files) |
-| Testing, project files | `<tests>/.env.example`, `.gitignore` lines, and a test setup only when missing | The same files |
+| Testing, project files | `<tests>/.env.example`, `.gitignore` lines, a test setup only when missing, and development-only test support in the app (a capture, fakes) only when you approve it on its own | The same files |
 | Version (committed) | `claude` entry in `.mhk/version.json` | `codex` entry in the same file |
 | This machine's last run (gitignored) | `rules.claude` in `.mhk/local.json` | `rules.codex` in the same file |
 
@@ -91,7 +91,7 @@ Placing the skill in a repository's `.agents/skills/` is fine for iterating on t
 - A `<!-- mhk:rules:begin -->` … `<!-- mhk:rules:end -->` rules block in root `AGENTS.md` (roughly 80 lines is a warning threshold, not a required size), containing an index of detailed documents.
 - `.mhk/rules/*.md` documents. Their `paths:` frontmatter is mhk metadata. Codex opens a document because the index tells it to (model-directed retrieval), not through automatic glob loading.
 - When a rule comes from choosing between options, a decision record in the repository's decision folder, with the rule pointing to it.
-- With `$mhk-testing`, a testing skill in `.agents/skills/testing-<project>/`, plus `.env.example`, `.gitignore` lines and, only when missing, a test setup.
+- With `$mhk-testing`, a testing skill in `.agents/skills/testing-<project>/`, plus `.env.example`, `.gitignore` lines and, only when missing, a test setup. When tests would set off what can't be undone (messages, payments, legal records) or calls paid per use, it can also propose a development-only capture in the app, approved on its own; the skill proposes a fake for a paid call when a test first needs one.
 - Optionally, an mhk-owned permission profile in `.codex/config.toml`. This is proposed only when its behavior has been validated against disposable fixtures. Project config requires a trusted project and may need a new session to take effect.
 
 Permission caveats: legacy `sandbox_mode` and newer `default_permissions` profiles do not compose, and a native filesystem `deny` blocks both reads and writes. Scattered generated-file edit restrictions (e.g. `**/*.g.dart`) can therefore remain reported gaps instead of becoming a broad deny that would also break code generators. See the [official permissions reference](https://learn.chatgpt.com/docs/permissions).

@@ -32,6 +32,7 @@ minimal-harness-kit/
 │       ├── workflow.md.tmpl         # inventory, ask, draft, audit, cross-check, review, write, first run
 │       ├── discovery.md.tmpl        # what the test scout finds + report contract
 │       ├── playbooks/               # backend (Hurl), frontend (Playwright), mobile (Maestro)
+│       ├── migrations/              # notes that bring existing testing skills up to date
 │       └── templates/               # skill.md.tmpl, data.md.tmpl, env.example.md
 ├── adapters/
 │   ├── claude/
@@ -44,7 +45,7 @@ minimal-harness-kit/
 │   ├── build-plugins.mjs            # deterministic assembly and package validation
 │   └── build-plugins.test.mjs
 ├── plugins/                        # generated, committed, independently installable
-│   ├── claude/                     # .claude-plugin/, commands/, references/, agents/, playbooks/{rules,testing}/, migrations/{rules,memory}/, templates/
+│   ├── claude/                     # .claude-plugin/, commands/, references/, agents/, playbooks/{rules,testing}/, migrations/{rules,memory,testing}/, templates/
 │   └── codex/                      # .codex-plugin/, skills/mhk-rules/, skills/mhk-migrate/, skills/mhk-doctor/, skills/mhk-testing/
 ├── .claude-plugin/marketplace.json  # catalog → ./plugins/claude
 ├── .agents/plugins/marketplace.json # catalog → ./plugins/codex

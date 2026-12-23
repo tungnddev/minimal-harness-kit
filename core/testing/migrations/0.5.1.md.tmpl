@@ -1,0 +1,101 @@
+# Testing layer, 0.5.1
+
+## Description
+Kind: edit
+Where: the `description` line in the frontmatter of the testing skill, `{{testing_dir}}/testing-<project>/SKILL.md`.
+Find: the sentence `Use whenever asked to test a feature, create test cases, or check a change with tests.`
+Change: replace that sentence with `Use whenever asked to test a feature, create test cases, or verify or test a change (uncommitted diff, commit, branch, PR) — "verify the diff" means run it against the app, not only read it. Not for code review or docs-only changes.` Change nothing else in the line.
+Why: asked to "verify the diff", the agent loaded no skill and only read the code.
+
+## Identity checks and the smoke flow
+Kind: edit
+Where: `## How to design tests here` in the testing skill.
+Find: the sentence that starts `Before your first run, check that each identity you use meets its notes`, and the sentence in step 4 that starts `When a run fails for no clear reason, run`.
+Change: start the first with `Each test file starts by checking that each identity it uses meets its notes`, keeping the rest. Replace the second, keeping the smoke files it names, with: `Run <the smoke files> only when a test fails for no clear reason: if it fails too, look for the cause in the setup, not the feature. It is not part of a check or a rerun, unless the change touches what it covers (login, the identity check).`
+Why: the smoke flow ran in almost every check and every round after a fix, with whatever its create sets off, because it was the only place some tools could check identities.
+
+## What to save
+Kind: edit
+Where: the testing skill, right before `## Checking a change`, and step 3 of that section.
+Find: a skill with no section on which cases to save, and step 3 ending with `keep one in the feature's file when it guards a rule or journey, and leave a one-off check in the run folder.`
+Keep: a section on saving cases that people added; then only point step 3 at it.
+Change: add a section headed `What to save`, at the same heading level as `Checking a change`, with these lines, and end step 3 with `and save them as "What to save" says.` instead of that ending.
+
+```markdown
+- Save every lasting case in its kind's file, also a check you run right after writing code. Leave a check only in the
+  run folder when it depends on what won't last (a temporary endpoint, a fixed record id, a current count): could
+  someone rerun it next month on another machine, and would a failure mean a real bug? Split a run that has both.
+- `REPORT.md` lists what was saved and what wasn't, with the reason.
+```
+
+Why: checks run right after writing code stayed in run folders and were lost when the folders were deleted.
+
+## Checking a change
+Kind: edit
+Where: steps 2, 3 and 5 of `## Checking a change` in the testing skill.
+Find: step 2 listing must-checks up to `a main journey.`; step 3 starting `Rerun every test file that calls a changed route or page.`; step 5 listing `the verdict,`.
+Change: in step 2, after `a main journey`, add `, a limit the screen enforces (a locked field, a hidden option: send it through the API too), and every route or message, older ones included, that returns what a changed permission guards`. In step 3, add `, except the smoke flow` after `a changed route or page`, and end the step with `After a fix, rerun only the files that failed and those that call what the fix changed.` In step 5, write the verdict as `the verdict naming what passed ("the 9 agreed cases pass", never "the change works")`, and after `then "Not checked"` add `, with what the depth left out`. Change nothing else.
+Why: code reviews after passing checks found that half their findings were a limit only the screen enforced, or another route returning the same data; and a passing run was reported as "the change works".
+
+## Evidence
+Kind: edit
+Where: the testing skill: `## Evidence`, and any run line that names an `.evidence/` folder.
+Find: `.evidence/<feature>_<yyyy-mm-dd_HHmm>` (also with other date patterns), the words `keep the 10 newest folders`, and the line `When an earlier run of the same feature exists, show each changed screen next to its previous version.`
+Change: name run folders `.evidence/<yyyy-mm-dd_HHmm>_<feature>/` everywhere. Replace `(gitignored; keep the 10 newest folders).` with `(gitignored). Then delete that feature's folders beyond its 2 newest, never another feature's.` Remove the previous-version line. Leave run folders named in the old pattern as they are: tell the user the new rule never deletes them, so they go by hand. After `The run folder holds only what the tests and you write.`, add `Delete the files the run created elsewhere in the repository, such as an export the app saved.` When the skill has a UI kind, add this line before the one that starts `Finish with`. Older folders keep their names.
+
+```markdown
+- Before you call a case pass, open its screenshots: an error message, a wrong value (`NaN`, a raw code, an empty
+  field) or a missing element fails it, even when every assert passed.
+```
+
+Why: names that start with the feature hid the newest run; one count across features deleted a feature's only record; a run was marked pass while its screenshot showed an error; and the side-by-side line was almost never followed.
+
+## Warning before approval
+Kind: edit
+Where: step 4 of `## How to design tests here` in the testing skill.
+Find: the line `Never change product code or weaken a test to make it pass; report the bug instead.`
+Change: add these lines right after it, indented like the step.
+
+```markdown
+Before a run or change that reaches beyond the test's own records (product code, even test support; a message,
+charge or invoice to someone; a write to records other people use; a job over every due record), put it first,
+under its own heading: what it does, to whom, and the safe alternative. Get a yes for it alone.
+```
+
+Why: a review listed a run that would notify every user of one role as a plain bullet next to the build step, and reviews are usually approved in one tap.
+
+## Gotchas
+Kind: edit
+Where: the last line of `## Gotchas` in the testing skill.
+Find: `If a line in this skill steered you wrong, fix it and say so in your report.` with no line after it about recipes.
+Change: add `When you add a recipe, helper or hook, update the lines it replaces.` right after it.
+Why: a new recipe left the line that said the state couldn't be reached.
+
+## Project files copied from 0.5.0
+Kind: flag
+Where: `<tests>/mobile/run.sh` and `<tests>/web/evidence.ts`, project files the setup copied unchanged; report only.
+Find: in `run.sh`, the line `set -a; . "$values"; set +a`, or the loop over `*/screenshots/*` outside `if [ "$status" -ne 0 ]`; in `evidence.ts`, `` `${feature}_${time}` ``.
+Report: the lines found, and these replacements. In `run.sh`, the values file is read as text, so a value with spaces no longer runs as a command:
+
+```bash
+if [ "$values" != - ]; then
+  dq='^"(.*)"$' sq="^'(.*)'$"
+  while IFS= read -r line || [ -n "$line" ]; do
+    [[ $line =~ ^([A-Z][A-Z0-9_]*)=(.*)$ ]] || continue
+    name=${BASH_REMATCH[1]} value=${BASH_REMATCH[2]}
+    if [[ $value =~ $dq || $value =~ $sq ]]; then value=${BASH_REMATCH[1]}; fi
+    export "$name=$value"
+  done < "$values"
+fi
+```
+
+and the failure-capture loop runs only inside `if [ "$status" -ne 0 ]; then … fi`, so a passing run with a skipped optional step keeps no `_99-failure.png`. In `evidence.ts`, `` `${time}_${feature}` ``. Ask whether to apply them after the migration; change nothing now.
+Why: these files belong to the project, and both script faults showed in real runs.
+
+## New setup questions
+Kind: rerun
+Rerun: optional
+Where: the testing layer.
+Find: a testing skill whose project serves an API.
+Report: when you next refresh testing, run {{testing_command}}. It asks how tests handle what the server sets off outside itself: effects that can't be undone (messages, payments, legal records), which it recommends capturing in development, built during that run when creating the main record sets one off and proved by the smoke flow; calls paid per use, which a development fake can answer; and data other people read. It also writes how the test instance keeps scheduled jobs and queue consumers out of the way without product code, or what they run and when. It also proposes test hooks for states the API can't give, instead of tests that connect to the database.
+Why: both need answers or evidence from the project, and a migration never scans or writes product code.

@@ -148,7 +148,7 @@ flowchart LR
 
 ## What's next
 
-Next for testing: the mobile playbook on iOS simulators and extra devices, reruns of client-repository skills, then more platforms, one playbook each. We're also exploring project tool selection: helping teams choose useful AI capabilities and share that setup ([proposed next steps](docs/NEXT_PHASE.md)). The standalone CLI is currently a placeholder.
+Next for testing: mobile feature flows on iOS simulators and extra devices, reruns of client-repository skills, then more platforms, one playbook each. We're also exploring project tool selection: helping teams choose useful AI capabilities and share that setup ([proposed next steps](docs/NEXT_PHASE.md)). The standalone CLI is currently a placeholder.
 
 ## Documentation and contributing
 
