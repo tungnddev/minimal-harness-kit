@@ -2,6 +2,14 @@
 
 Each release raises the plugin version. Claude Code and Codex download a new copy only when it changes; see [updating](docs/INSTALL.md#updating).
 
+## 0.5.2 — 2026-12-24
+
+Run `/mhk:migrate` (`$mhk-migrate`) to update the Gotchas line of an existing testing skill; it needs no rerun.
+
+- **Gotchas keep only traps that mislead.** A trap goes in Gotchas when missing it would make a test pass or fail for the wrong reason, or report a false bug, in more than one feature, on the line about the same route or screen. A trap of one feature goes in its test file, a place to read a result under Results, and what tests may write in `data.md`. Product bugs and product-code traps go in the report.
+- **Capture before the checks.** A development capture stores each effect before any check that would skip the send, so nothing slips past it.
+- **Login seeded per tab.** The web playbook notes that `addInitScript` reruns on every navigation and overwrites a login made through the page.
+
 ## 0.5.1 — 2026-12-23
 
 Changes from the first weeks of real use; [TESTING.md](docs/TESTING.md#what-real-use-changed-in-051) lists what each one fixes and why 0.5.0 did it. Run `/mhk:migrate` (`$mhk-migrate`) to bring an existing testing skill up to date. It reports the project files copied from 0.5.0 that need a fix without editing them. An optional `/mhk:testing` rerun adds the new setup questions.

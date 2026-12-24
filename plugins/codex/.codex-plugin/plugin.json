@@ -1,6 +1,6 @@
 {
   "name": "mhk",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Minimal Harness Kit for Codex: verified project rules kept current from your conversations and code changes, with native permission proposals, plus a project skill for writing and running API, web and mobile tests.",
   "author": {
     "name": "tungnd"

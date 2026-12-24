@@ -70,10 +70,10 @@ mhk writes to `AGENTS.md` only inside its rules block, `<!-- mhk:rules:begin -->
 `.mhk/version.json` records, per platform, the mhk version that platform's mhk files were last migrated to. It is committed with them, and holds versions only:
 
 ```json
-{ "claude": "0.5.1", "codex": "0.5.1" }
+{ "claude": "0.5.2", "codex": "0.5.2" }
 ```
 
-- This platform's key is `codex`, and the installed mhk is 0.5.1. Read and write only this key; keep the other platform's entry unchanged.
+- This platform's key is `codex`, and the installed mhk is 0.5.2. Read and write only this key; keep the other platform's entry unchanged.
 - This platform's mhk files are the mhk blocks in `AGENTS.md` and the owned topics in `.mhk/rules/`, in their current or older markers, and the testing skill: the `.agents/skills/*/SKILL.md` ending with `<!-- mhk:generated -->`, with its `data.md`. `.mhk/local.json`, a leftover `.mhk/memory/` and the project files the testing workflow writes do not count.
 - Migration notes ship for these layers. A note is pending when this platform has no entry, or when the note's version is newer than the entry.
 
@@ -81,7 +81,7 @@ mhk writes to `AGENTS.md` only inside its rules block, `<!-- mhk:rules:begin -->
 | --- | --- |
 | rules | 0.3.0, 0.3.2, 0.4.0 |
 | memory | 0.4.0 |
-| testing | 0.5.1 |
+| testing | 0.5.1, 0.5.2 |
 
 ### Run state: `.mhk/local.json`
 
@@ -102,11 +102,11 @@ mhk writes to `AGENTS.md` only inside its rules block, `<!-- mhk:rules:begin -->
 **Version check.** This skill writes the **rules** layer. Check the version file before any scan or draft:
 
 - This platform has mhk files but no entry → stop: they predate version tracking; run `$mhk-migrate` first.
-- The entry is newer than 0.5.1 → stop: a newer mhk wrote these files; update mhk first.
+- The entry is newer than 0.5.2 → stop: a newer mhk wrote these files; update mhk first.
 - A note for the layer you write is pending → stop: run `$mhk-migrate` first.
 - The file isn't valid JSON, or the entry isn't a version → stop and ask the user to fix it.
 
-Otherwise continue and leave the entry unchanged: only `$mhk-migrate` moves it. The exception is a platform's first mhk files: when this platform has no mhk files and no entry, add the entry with 0.5.1 to the same diff, creating the file if it is missing.
+Otherwise continue and leave the entry unchanged: only `$mhk-migrate` moves it. The exception is a platform's first mhk files: when this platform has no mhk files and no entry, add the entry with 0.5.2 to the same diff, creating the file if it is missing.
 
 **Root `AGENTS.md`.** This skill owns only the rules block. If `AGENTS.md` has no rules block, add one alongside the existing content — never reinterpret the file as owned. Omit routine evidence labels and empty sections. Treat ~80 lines as a warning; the host's `project_doc_max_bytes` ceiling is a limit to report against, not the content budget.
 

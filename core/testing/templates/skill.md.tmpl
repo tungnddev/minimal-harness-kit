@@ -120,8 +120,12 @@ When asked to check, verify or test a change, test what it touches, not the whol
 ## Gotchas
 - <Project traps found by discovery: auth hand-off between API and UI, error format, time zones, checks against the current time, side effects of creating records, default filters, shared code that several apps or roles call, UI traps.>
 - <Tool notes from the matched playbooks that this project will hit.>
-- When you hit a new trap, add it here. If a line in this skill steered you wrong, fix it and say so in your report.
-  When you add a recipe, helper or hook, update the lines it replaces.
+- Add a trap here when missing it would make a test pass or fail for the wrong reason, or report a false bug, in more
+  than one feature; extend the line about the same route or screen when there is one. A trap of one feature goes as a
+  comment in its test file, a new place to read a result under Results, what tests may write in `data.md`. A product
+  bug goes in the report; a product-code trap, in the report as a proposed project rule.
+  If a line in this skill steered you wrong, fix it and say so in your report. When you add a recipe, helper or hook,
+  update the lines it replaces.
 
 <!-- mhk:generated -->
 ```

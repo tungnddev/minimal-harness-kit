@@ -142,7 +142,7 @@ test('packages retain host entry points and render only their own rule behavior'
   }
   assert.equal(claude.get('migrations/rules/0.3.0.md').includes('CLAUDE.md'), true);
   assert.equal(codex.get('skills/mhk-migrate/references/migrations/rules/0.3.0.md').includes('AGENTS.md'), true);
-  assert.match(migration_notes, /\| rules \| 0\.3\.0, 0\.3\.2, 0\.4\.0 \|\n\| memory \| 0\.4\.0 \|\n\| testing \| 0\.5\.1 \|/);
+  assert.match(migration_notes, /\| rules \| 0\.3\.0, 0\.3\.2, 0\.4\.0 \|\n\| memory \| 0\.4\.0 \|\n\| testing \| 0\.5\.1, 0\.5\.2 \|/);
   // The rules block's one fixed section reaches both root templates, both add references and the 0.3.2 note.
   for (const [files, names, command] of [
     [claude, ['templates/CLAUDE_TEMPLATE.md', 'references/rules-add.md', 'migrations/rules/0.3.2.md'], '`/mhk:rules add`'],

@@ -38,6 +38,7 @@ The repository serves a browser UI: a single-page app, or server-rendered pages 
 
 - Screenshots use `animations: 'disabled'`: modals, backdrops and toasts that fade are otherwise captured half-faded.
 - Log in through the API and put the session where the app keeps it (local storage, a cookie) before opening the page, unless login is under test.
+- `addInitScript` reruns on every navigation: a session seeded there overwrites a login made later through the page. When a case also logs in through the page, seed once per tab.
 - A role whose login can't be scripted: the user saves a session once (`npx playwright codegen --save-storage=<tests>/.auth/<role>.json`), and specs load it with `storageState`.
 - Another role's actions go through Playwright's `request` fixture, logged in as that role, with the helpers in `fixtures.ts`.
 - A wrong state: change it through `request` after the page has loaded, then act. A double submit: `dblclick`, or the same `request` twice inside `Promise.all`.
