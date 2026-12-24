@@ -137,33 +137,35 @@ Use only checks relevant to the task. Skip unrelated checks before execution. Av
 
 First establish that explicit verification works on a real task, then connect the supported automatic trigger for each agent. Report host limitations honestly.
 
+For this step:
+- Trust before loops: an automatic trigger comes only after explicit checks have proven themselves on real tasks.
+- The checker is a fresh agent, not the one that wrote the change.
+- Any stage can stop the run.
+- Project policy approves the targets, the writes and the budget in advance.
+
 **Expected result:** the agent's completion report states what was checked, what happened, and what remains unverified.
 
 The implementation order is capability selection and sync, capability checks for duplicate roles, then work verification and its automatic trigger. General SDK setup stays in the README. Command names and file formats can be settled when implementation begins.
 
 ## 3. Codebase foundation: research for new and badly built projects
 
-Status: research from 2026-11-17 to 2026-11-20, not scoped. It starts after the testing release (0.5.0).
+Status: research from 2026-11-17 to 2026-11-20, not scoped yet. It waited for the testing layer, released in 0.5.0.
 
 **Problem.** Rules are derived from the code. That works when the code has one right way to do each task. It fails in three cases:
 - A legacy variant is the majority, so the agent copies it.
 - The code itself is a trap, so the rules only warn about it.
 - There is no code yet (greenfield), or the code is AI slop with no consistent base. Deriving rules from that writes the mess down as convention.
 
-### Lessons from Lauren Tan
+### Principles
 
-The sources are Tan's guide part 2, write-ups of her 2026-08 Maven workshop and interviews, and the pstack plugin (`cursor/plugins/pstack`).
-
-| Lesson | Source |
-| --- | --- |
-| Trust order: the codebase itself, then static analysis (types, lint, CI), then prose (rules, skills), then review. Prose and review tools are the weak layers. | Inverse trust pyramid, workshop |
-| Make the shortest path the correct path. Escape hatches and repeated workarounds prove the architecture is wrong. | Workshop; guide part 2 |
-| Dune: feature folders (about 80% of work stays in one directory), bans such as `useEffect` in product code, and strict CI that agents absorb. "Principles, not code." | Workshop |
-| Grok Bot began as a vibe-coded prototype, and moving it to Dune took 600+ PRs. Prototyping is planning with code; plans are deleted afterwards. | Guide part 2, workshop |
-| Encode a mistake class in this order: architecture, then a type or lint check whose error names the fix and fails only on new occurrences, then tests, then docs. Prove each check fails on a real mistake. | pstack `correct` |
-| Pin behaviour before a refactor: "Type check and lint are not a pin." | pstack refactoring playbook |
-| Each piece of state has one owner, each task one way, and callers know as little as possible. Migrate callers, then delete the legacy API. | pstack `architect`, principles |
-| Scaffold first: CI, tests and shared types go before features. | pstack foundational-thinking |
+- **Trust order:** the codebase itself, then automated checks (types, lint, tests, CI), then prose (rules, skills), then review. Prose and review are the weak layers.
+- **The shortest path is the correct path.** Escape hatches and repeated workarounds show the architecture is wrong.
+- **Feature folders,** so most work stays in one directory; bans on risky APIs in product code; strict CI that agents absorb.
+- **A prototype is planning with code.** Rebuild from what it taught; migrating it costs more than it saves.
+- **Encode a mistake class in this order:** architecture, then a type or lint check whose error names the fix and fails only on new occurrences, then tests, then docs. Prove each check fails on a real mistake.
+- **Pin behaviour before a refactor.** Type check and lint are not a pin.
+- **One owner per piece of state, one way per task,** and callers know as little as possible. Migrate callers, then delete the legacy API.
+- **Scaffold first:** CI, tests and shared types go before features.
 
 ### Evidence from two repositories
 
@@ -188,14 +190,14 @@ What these show:
 - **Readiness scorers.** Factory Agent Readiness has 9 pillars, 5 levels, `/readiness-report` and `/readiness-fix`. ambient-code's AgentReady has 13 categories in 4 weighted tiers. Both mainly check that things exist, and that misjudges both repositories above:
   - The Flutter app scores "lint and tests present", yet it has 2,146 buried issues and empty test stubs.
   - The backend scores "no linter", yet its build is a readable gate.
-- **Review tools:** `/code-review`, cursor-team-kit's code-quality review and `deslop`, pstack `no-comments`. Diff review sees the change, not the codebase.
+- **Review tools:** `/code-review`, cursor-team-kit's code-quality review and `deslop`. Diff review sees the change, not the codebase.
 - **Scaffolders:** `flutter create`, Very Good CLI, `dotnet new`, `create-next-app` and `create-t3-app` ship lint, tests and CI.
 
 ### Rejected directions
 
 | Direction | Reason |
 | --- | --- |
-| Standards-based codebase review, clean-architecture generator, boilerplate catalog | Generic advice the model already knows. It has no answer key, so it can't be benchmarked; boilerplates go stale; and layered clean architecture spreads one feature over many folders, against Tan's feature folders |
+| Standards-based codebase review, clean-architecture generator, boilerplate catalog | Generic advice the model already knows. It has no answer key, so it can't be benchmarked; boilerplates go stale; and layered clean architecture spreads one feature over many folders, against feature folders |
 | Refactor list for the whole codebase | Can't be verified without pinned behaviour, and it duplicates review tools |
 | Diff review as the fix for a slop codebase | Every new diff copies the code around it |
 | `/mhk:rules` first on a slop codebase | It derives the majority mess as convention |

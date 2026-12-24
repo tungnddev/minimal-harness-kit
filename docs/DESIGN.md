@@ -2,6 +2,22 @@
 
 Why `mhk` is built the way it is. The [README](../README.md) covers *what* it does; this covers *why* every choice was made.
 
+## Two checks on every change
+
+`mhk` gives an agent what it needs to check its own work in one repository, from two sides:
+
+- **Code: is it written the way this project writes code?** Rules hold that standard. The agent reads them while it writes and when it reviews a diff.
+- **Behavior: does it work when it runs?** The testing skill holds how to run the app here, so the agent runs the change and shows evidence.
+
+Each catches what the other can't. A diff can follow every rule and still break a screen, and reading code can't show what the running app shows. In real use, reviews after passing tests still found real issues: a limit only the screen enforced, or another route returning what a new permission guards. So both stay, as separate layers that work alone.
+
+What an agent can trust most is the codebase itself, then automated checks (types, lint, tests, CI), then prose (rules, skills), then review. Prose is the weak layer, which shapes the rules and testing layers:
+- rules hold only what an agent would miss, and point at the project's real commands;
+- tests are kept as code that reruns, not as prose an agent must follow;
+- a rule that only works around the code names the file whose fix would remove it.
+
+The layers mhk doesn't reach yet, the codebase itself and checks that run on their own, are the next phase ([NEXT_PHASE.md](NEXT_PHASE.md)).
+
 ## One rules layer, scanned and taught
 
 Repository knowledge lives in one layer: rules, owned by **`/mhk:rules`** on Claude and **`$mhk-rules`** on Codex. See [RULES.md](RULES.md) for the complete lifecycle.

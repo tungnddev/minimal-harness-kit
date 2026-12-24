@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">How mhk works</title>
+  <desc id="desc">Two lanes. Code: your code, docs and corrections become rules through /mhk:rules; the agent follows them and code review checks them. Behavior: how your app starts, logs in and which data is safe become a testing skill through /mhk:testing; tests run on your app and leave screenshots and REPORT.md. Both lanes end with you approving one diff and one report, committed to Git and shared with the team.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8fb0d3"/>
+    </marker>
+    <style>
+      .t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #e6edf3; }
+      .h { font-size: 21px; font-weight: 700; }
+      .s { font-size: 15px; fill: #b1bac4; }
+      .xs { font-size: 13px; fill: #8b949e; }
+      .lane { font-size: 13px; font-weight: 700; letter-spacing: 2px; fill: #8b949e; }
+      .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 600; fill: #c9d1d9; }
+      .mf { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #c9d1d9; }
+      .ok { fill: #8fb0d3; }
+      .box { fill: #21262d; stroke: #30363d; }
+      .file { fill: #262c36; stroke: #6e7681; }
+      .pill { fill: #30363d; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="440" rx="20" fill="#161b22"/>
+
+  <!-- CODE lane -->
+  <rect x="24" y="28" width="900" height="176" rx="16" fill="#ffffff" fill-opacity="0.02" stroke="#30363d"/>
+  <text class="t lane" x="44" y="54">CODE · IS IT WRITTEN THE PROJECT'S WAY?</text>
+
+  <rect class="box" x="44" y="74" width="208" height="110" rx="12"/>
+  <text class="t h" x="62" y="112">Your project</text>
+  <text class="t s" x="62" y="138">code, docs, git history</text>
+  <text class="t s" x="62" y="160">and your corrections</text>
+
+  <line x1="254" y1="129" x2="352" y2="129" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect class="pill" x="262" y="100" width="82" height="26" rx="13"/>
+  <text class="t m" x="303" y="118" text-anchor="middle">/mhk:rules</text>
+
+  <rect class="file" x="356" y="74" width="236" height="110" rx="12"/>
+  <text class="t h" x="374" y="112">Rules</text>
+  <text class="t mf" x="374" y="138">CLAUDE.md · AGENTS.md</text>
+  <text class="t xs" x="374" y="162">only what the agent would miss</text>
+
+  <line x1="594" y1="129" x2="652" y2="129" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="656" y="74" width="248" height="110" rx="12"/>
+  <text class="t h" x="674" y="112"><tspan class="ok">✓</tspan> The project's way</text>
+  <text class="t s" x="674" y="138">the agent follows them,</text>
+  <text class="t s" x="674" y="160">and code review checks them</text>
+
+  <!-- BEHAVIOR lane -->
+  <rect x="24" y="236" width="900" height="176" rx="16" fill="#ffffff" fill-opacity="0.02" stroke="#30363d"/>
+  <text class="t lane" x="44" y="262">BEHAVIOR · DOES IT REALLY WORK?</text>
+
+  <rect class="box" x="44" y="282" width="208" height="110" rx="12"/>
+  <text class="t h" x="62" y="320">Your app</text>
+  <text class="t s" x="62" y="346">how it starts, logs in,</text>
+  <text class="t s" x="62" y="368">which data is safe</text>
+
+  <line x1="254" y1="337" x2="352" y2="337" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect class="pill" x="252" y="308" width="102" height="26" rx="13"/>
+  <text class="t m" x="303" y="326" text-anchor="middle">/mhk:testing</text>
+
+  <rect class="file" x="356" y="282" width="236" height="110" rx="12"/>
+  <text class="t h" x="374" y="320">Testing skill</text>
+  <text class="t mf" x="374" y="346">testing-&lt;project&gt;</text>
+  <text class="t xs" x="374" y="370">Hurl · Playwright · Maestro</text>
+
+  <line x1="594" y1="337" x2="652" y2="337" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="656" y="282" width="248" height="110" rx="12"/>
+  <text class="t h" x="674" y="320"><tspan class="ok">✓</tspan> Really works</text>
+  <text class="t s" x="674" y="346">tests run on your app,</text>
+  <text class="t s" x="674" y="368">screenshots + REPORT.md</text>
+
+  <!-- both lanes end with you -->
+  <path d="M906,129 C944,129 944,196 978,206" fill="none" stroke="#8fb0d3" stroke-width="2" marker-end="url(#arrow-accent)"/>
+  <path d="M906,337 C944,337 944,262 978,250" fill="none" stroke="#8fb0d3" stroke-width="2" marker-end="url(#arrow-accent)"/>
+
+  <rect x="982" y="150" width="194" height="144" rx="14" fill="#262c36" stroke="#8fb0d3"/>
+  <text class="t h" x="1079" y="194" text-anchor="middle">You approve</text>
+  <text class="t s" x="1079" y="224" text-anchor="middle">one diff, one report</text>
+  <text class="t s" x="1079" y="248" text-anchor="middle">committed to Git,</text>
+  <text class="t s" x="1079" y="272" text-anchor="middle">shared with the team</text>
+</svg>

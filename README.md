@@ -2,35 +2,42 @@
 
 # Minimal Harness Kit
 
-### Teach your AI agent how your project works.
+### Teach your AI agent how your project works, then let it prove its changes work.
 
-Turn your codebase into useful rules, and keep them current from your conversations and code changes.<br>
-Keep them in Git, ready for the next session and the next teammate.
+Rules from your code and your corrections tell the agent how code is written here.<br>
+A project testing skill lets it run the real app and show you the evidence.<br>
+Both are native agent files in Git, ready for the next session and the next teammate.
 
 [![Plugin packages](https://github.com/tungnddev/minimal-harness-kit/actions/workflows/plugins.yml/badge.svg)](https://github.com/tungnddev/minimal-harness-kit/actions/workflows/plugins.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Claude Code · Codex · Native agent files · You approve every change**
 
-[The idea](#the-idea) · [What's included](#whats-included) · [Example](#see-it-on-a-sample-repo) · [Get started](#get-started) · [How it's built](#how-its-built)
+[The idea](#the-idea) · [What's included](#whats-included) · [Example](#see-it-on-a-sample-repo) · [Get started](#get-started) · [Where it's going](#where-its-going) · [How it's built](#how-its-built)
 
 </div>
 
+<p align="center">
+  <img src="docs/assets/mhk-overview.svg" width="100%" alt="Two lanes. Code: /mhk:rules turns your code, docs and corrections into rules that the agent follows and code review checks. Behavior: /mhk:testing turns how your app starts, logs in and which data is safe into a testing skill, so tests run on your app and leave screenshots and a report. Both lanes end with you approving one diff and one report, committed to Git and shared with the team.">
+</p>
+
 ---
 
-Your project has a way of doing things: the command that actually runs the tests, the helper everyone should reuse, the business rule behind an unusual implementation. That knowledge is spread across code, conversations and people's heads, and your AI agent starts every session without it.
+Your project has a way of doing things: the command that actually runs the tests, the helper everyone should reuse, the business rule behind an unusual implementation, the account that is safe to test with. That knowledge is spread across code, conversations and people's heads, and your AI agent starts every session without it. So it writes code the generic way, and calls a change done because it compiles.
 
-**`mhk` turns that knowledge into project context your agent can use.** It scans your repository for rules worth following, then keeps them current from what you tell your agent and what changes in the code. You review and commit the result.
+**`mhk` gives your agent that knowledge and a way to check its own work.** It writes two things into your repository: rules for how code is written here, kept current from what you tell your agent and what changes in the code, and a testing skill for running the real app. You review and commit both.
 
 ## The idea
 
-**Only what your agent would miss.** Your agent already knows its languages, frameworks and good practice, so `mhk` writes down only what it can't work out from the code or tends to get wrong: the command that really runs the tests, the middleware every route needs, the helper to reuse, the reason behind an odd implementation. Everything else is left to the agent's own judgment.
+**Check the code and the behavior.** A change can follow every convention and still break a screen; it can pass its tests and still ignore how the project writes code. Reading a diff can't show what the running app does, and in real use, reviews after passing tests still found real issues. So `mhk` has two layers, each usable alone: rules for the code, testing for the behavior.
 
-**Native files only.** The output is what your agent already reads: `CLAUDE.md` and `.claude/rules/` for Claude Code, `AGENTS.md` and linked topics for Codex. No server, no background process.
+**Only what your agent would miss.** Your agent already knows its languages, frameworks and good practice, so `mhk` writes down only what it can't work out from the code or tends to get wrong: the middleware every route needs, the helper to reuse, the reason behind an odd implementation, how to log in as each role. Everything else is left to the agent's own judgment.
 
-**Generate once, then it works without `mhk`.** The method stays in the plugin; your repo gets only the result. Once committed, every teammate's agent follows the rules, tests the project's way and offers to record a correction as a new rule, on any machine, with no `mhk` installed. You need `mhk` only to set up and update.
+**Prose is the weakest check, so keep it small.** What an agent can trust most is the codebase itself, then checks such as types, lint and tests, then prose such as rules, then review. So rules point at the project's real commands, tests are code that reruns in seconds, and when a rule only works around a trap in the code, the rules review names the file whose fix would remove it.
 
-**You stay in control.** Every change is a diff you approve, existing guidance is kept, and `mhk` never commits for you.
+**Native files; works without `mhk`.** The output is what your agent already reads: `CLAUDE.md` or `AGENTS.md`, rule files and a project skill. No server, no background process. Once committed, every teammate's agent follows the rules, tests the project's way and offers to record a correction as a new rule, with no `mhk` installed. You need `mhk` only to set up and update.
+
+**You stay in control.** Every change is a diff you approve, existing guidance is kept, tests run only when you ask, and `mhk` never commits for you.
 
 ## What's included
 
@@ -43,9 +50,9 @@ A plain `/mhk:rules` sets rules up on a new repository and updates them afterwar
 
 **In a team,** each developer's update reads only their own conversations and checks everyone's committed changes. Rules reach teammates through Git and your normal code review.
 
-`/mhk:testing` writes one project skill, `testing-<project>`: how to start the app and log in, which test data is safe to use, and what counts as evidence. You fill the accounts and codes yourself in a gitignored `.env`. From then on, ask in ordinary words ("test this feature", "check this change"): your agent confirms the cases, runs them with Hurl, Playwright or Maestro, and leaves screenshots and a `REPORT.md` for you to review. Tests run only when you ask.
+`/mhk:testing` writes one project skill, `testing-<project>`: how to start the app and log in, which test data is safe to use, and what counts as evidence. You fill the accounts and codes yourself in a gitignored `.env`. From then on, ask in ordinary words ("test this feature", "check this change"): your agent confirms the cases, runs them with Hurl, Playwright or Maestro, and leaves screenshots and a `REPORT.md` for you to review.
 
-More layers are planned; see [What's next](#whats-next).
+More layers are planned; see [Where it's going](#where-its-going).
 
 Two more commands work across all layers. They maintain what the layers wrote and add nothing your agent reads:
 
@@ -56,7 +63,11 @@ Two more commands work across all layers. They maintain what the layers wrote an
 
 ## See it on a sample repo
 
-A small npm-workspaces app: an Express order API and a React staff web app. Its README says every API route needs staff auth and prices are integer cents. `/mhk:rules` proposed this root block (trimmed):
+A small npm-workspaces app: an Express order API and a React staff web app. Its README says every API route needs staff auth and prices are integer cents.
+
+### Rules
+
+`/mhk:rules` proposed this root block (trimmed):
 
 ```markdown
 <!-- mhk:rules:begin -->
@@ -102,6 +113,28 @@ paths:
 
 The two README policies became rules that cite their source, the shared `requireStaff` and `<Money>` became things to reuse, and code that breaks a policy was flagged instead of offered as an example.
 
+### A change check
+
+With the testing skill in place, ask "check this change" after your agent adds discount codes. It lists what changed and who else calls it, confirms the new cases with you, runs them against the local app, and leaves a `REPORT.md` of this shape beside the screenshots (abbreviated):
+
+```markdown
+# Check: discount codes on POST /api/orders (uncommitted diff)
+
+Verdict: the 5 agreed cases pass.
+
+## Staff applies a 10% code to a 20.00 order: pass
+![](01-order-with-code.png)
+Look at: the total reads 18.00, and the order list shows the same total.
+
+## A used-up code is refused: pass
+...
+
+## Not checked
+- Two staff redeeming the last use of a code at the same moment.
+```
+
+The verdict names what passed, never "the change works", and what the depth left out is listed rather than hidden.
+
 ## Get started
 
 ```sh
@@ -128,6 +161,20 @@ Start with `/mhk:rules` (`$mhk-rules` in Codex): review the proposed diff and co
 | The agent's built-in memory | It lives on one machine, for one person | Corrections you approve become committed rules the whole team loads |
 | Generic rule packs | The same advice for every repo, loaded on every task | Only project-specific rules, each with its source |
 | A memory server or custom tooling | Another service every teammate must install or connect to | Native files only; nothing runs |
+| Code review alone | It reads the diff, not the running app | Review checks against your project's rules, and the testing skill runs the change and shows screenshots |
+
+## Where it's going
+
+`mhk` began with rules (an early memory layer was folded into them in 0.4.0) and added testing in 0.5.0. Next it moves toward the layers an agent can trust most:
+
+| Layer of trust | Today | Next |
+| --- | --- | --- |
+| **The codebase itself** | Rules name the legacy variant to avoid; the rules review lists code traps whose fix would remove a rule | A findings command for what in the code makes agents wrong: duplication, traps, two owners of one piece of state, unnamed variants. Each finding names files and comes with a fix you can check |
+| **Checks** | The testing skill writes real API, web and mobile tests; rules hold the commands that really build and test | Proven checks for confirmed rules, and tests that pin today's behavior before a refactor |
+| **Prose** | Rules and the testing skill, holding only what the agent would miss | — |
+| **Review** | Reviews check the diff against the rules; the testing report names what passed, with evidence | Checks that run after each finished change, under a policy the project approves |
+
+Also planned: mobile flows on iOS simulators and more devices, more platforms one playbook each, and help choosing and sharing a project's AI tools. The standalone CLI is a placeholder. [Proposed next steps →](docs/NEXT_PHASE.md)
 
 ## How it's built
 
@@ -145,10 +192,6 @@ flowchart LR
 - **Ownership travels with the file.** `mhk` changes only blocks and files it marked as its own. Two side files: the committed `.mhk/version.json` records which mhk version each platform's files follow, and the gitignored `.mhk/local.json` records when you last updated, on your machine.
 
 [Design principles →](docs/DESIGN.md) · [Architecture →](docs/ARCHITECTURE.md)
-
-## What's next
-
-Next for testing: mobile feature flows on iOS simulators and extra devices, reruns of client-repository skills, then more platforms, one playbook each. We're also exploring project tool selection: helping teams choose useful AI capabilities and share that setup ([proposed next steps](docs/NEXT_PHASE.md)). The standalone CLI is currently a placeholder.
 
 ## Documentation and contributing
 
